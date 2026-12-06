@@ -24,7 +24,49 @@ FetchContent_Declare(glm
     GIT_TAG 1.0.1
     GIT_SHALLOW TRUE)
 
-FetchContent_MakeAvailable(glfw glm)
+FetchContent_Declare(stb
+    GIT_REPOSITORY https://github.com/nothings/stb.git
+    GIT_TAG master
+    GIT_SHALLOW TRUE)
 
-add_executable(engine src/main.cpp)
+FetchContent_MakeAvailable(glfw glm stb)
+
+file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
+add_executable(engine ${ENGINE_SOURCES})
+
+target_precompile_headers(engine PRIVATE ${CMAKE_SOURCE_DIR}/src/Common.h)
+
+target_compile_definitions(engine PRIVATE
+    VULKAN_HPP_NO_STRUCT_CONSTRUCTORS
+    VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS
+    SHADER_DIR="${CMAKE_SOURCE_DIR}/src/shaders"
+    PROJECT_SRC_DIR="${CMAKE_SOURCE_DIR}/src")
+
 target_link_libraries(engine PRIVATE Vulkan::Vulkan glfw glm::glm)
+target_include_directories(engine PRIVATE ${CMAKE_SOURCE_DIR}/src ${stb_SOURCE_DIR})
+
+# ---- Slang shader compilation ----
+set(SHADERS_DIR "${CMAKE_SOURCE_DIR}/src/shaders")
+
+# Find slangc in the Vulkan SDK (or anywhere on PATH)
+find_program(SLANGC_EXECUTABLE slangc
+    HINTS "$ENV{VULKAN_SDK}/Bin"
+    REQUIRED)
+
+# Every .slang file in src/shaders is compiled together
+file(GLOB SHADER_SLANG_SOURCES CONFIGURE_DEPENDS "${SHADERS_DIR}/*.slang")
+
+add_custom_command(
+    OUTPUT "${SHADERS_DIR}/slang.spv"
+    COMMAND ${SLANGC_EXECUTABLE} ${SHADER_SLANG_SOURCES}
+            -target spirv -profile spirv_1_4 -emit-spirv-directly
+            -fvk-use-entrypoint-name
+            -entry vertMain -entry fragMain
+            -o "${SHADERS_DIR}/slang.spv"
+    DEPENDS ${SHADER_SLANG_SOURCES}
+    COMMENT "Compiling Slang shaders"
+    VERBATIM)
+
+# ALL = built every time you build; add_dependencies = built before the engine
+add_custom_target(shaders ALL DEPENDS "${SHADERS_DIR}/slang.spv")
+add_dependencies(engine shaders)
