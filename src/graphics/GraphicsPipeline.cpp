@@ -1,10 +1,10 @@
 #include "graphics/GraphicsPipeline.h"
 
-GraphicsPipeline::GraphicsPipeline(VulkanContext &ctx, vk::Format colorFormat) :
+GraphicsPipeline::GraphicsPipeline(VulkanContext &ctx, vk::Format colorFormat, vk::Format depthFormat) :
     context(ctx)
 {
 	createDescriptorSetLayout();
-	createGraphicsPipeline(colorFormat);
+	createGraphicsPipeline(colorFormat, depthFormat);
 }
 
 void GraphicsPipeline::createDescriptorSetLayout()
@@ -17,7 +17,7 @@ void GraphicsPipeline::createDescriptorSetLayout()
 	descriptorSetLayout = vk::raii::DescriptorSetLayout(context.device, layoutInfo);
 }
 
-void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat)
+void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat, vk::Format depthFormat)
 {
 	vk::raii::ShaderModule shaderModule = createShaderModule(readFile("shaders/slang.spv"));
 
@@ -57,6 +57,13 @@ void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat)
 	vk::PipelineLayoutCreateInfo pipelineLayoutInfo{.setLayoutCount = 1, .pSetLayouts = &*descriptorSetLayout, .pushConstantRangeCount = 0};
 	layout = vk::raii::PipelineLayout(context.device, pipelineLayoutInfo);
 
+	vk::PipelineDepthStencilStateCreateInfo depthStencil{
+		.depthTestEnable       = vk::True,
+		.depthWriteEnable      = vk::True,
+		.depthCompareOp        = vk::CompareOp::eLess,
+		.depthBoundsTestEnable = vk::False,
+		.stencilTestEnable     = vk::False};
+
 	vk::StructureChain<vk::GraphicsPipelineCreateInfo, vk::PipelineRenderingCreateInfo> pipelineCreateInfoChain = {
 	    {.stageCount          = 2,
 	     .pStages             = shaderStages,
@@ -65,11 +72,12 @@ void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat)
 	     .pViewportState      = &viewportState,
 	     .pRasterizationState = &rasterizer,
 	     .pMultisampleState   = &multisampling,
+		 .pDepthStencilState  = &depthStencil,
 	     .pColorBlendState    = &colorBlending,
 	     .pDynamicState       = &dynamicState,
 	     .layout              = layout,
 	     .renderPass          = nullptr},
-	    {.colorAttachmentCount = 1, .pColorAttachmentFormats = &colorFormat}};
+	    {.colorAttachmentCount = 1, .pColorAttachmentFormats = &colorFormat, .depthAttachmentFormat = depthFormat}};
 
 	handle = vk::raii::Pipeline(context.device, nullptr, pipelineCreateInfoChain.get<vk::GraphicsPipelineCreateInfo>());
 }

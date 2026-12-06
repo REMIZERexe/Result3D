@@ -270,13 +270,13 @@ std::pair<vk::raii::Image, vk::raii::DeviceMemory> VulkanContext::createImage(ui
 	return {std::move(image), std::move(imageMemory)};
 }
 
-vk::raii::ImageView VulkanContext::createImageView(vk::Image const &image, vk::Format format)
+vk::raii::ImageView VulkanContext::createImageView(vk::Image const &image, vk::Format format, vk::ImageAspectFlags aspectFlags)
 {
 	vk::ImageViewCreateInfo viewInfo{
 	    .image            = image,
 	    .viewType         = vk::ImageViewType::e2D,
 	    .format           = format,
-	    .subresourceRange = {.aspectMask = vk::ImageAspectFlagBits::eColor, .baseMipLevel = 0, .levelCount = 1, .baseArrayLayer = 0, .layerCount = 1}};
+	    .subresourceRange = {.aspectMask = aspectFlags, .baseMipLevel = 0, .levelCount = 1, .baseArrayLayer = 0, .layerCount = 1}};
 	return vk::raii::ImageView(device, viewInfo);
 }
 
@@ -298,4 +298,17 @@ void VulkanContext::endSingleTimeCommands(vk::raii::CommandBuffer &&commandBuffe
 	vk::SubmitInfo submitInfo{.commandBufferCount = 1, .pCommandBuffers = &*commandBuffer};
 	queue.submit(submitInfo, nullptr);
 	queue.waitIdle();
+}
+
+vk::Format VulkanContext::findSupportedFormat(const std::vector<vk::Format> &candidates, vk::ImageTiling tiling, vk::FormatFeatureFlags features)
+{
+	for (vk::Format format : candidates)
+	{
+		vk::FormatProperties props = physicalDevice.getFormatProperties(format);
+		if (tiling == vk::ImageTiling::eLinear && (props.linearTilingFeatures & features) == features)
+			return format;
+		if (tiling == vk::ImageTiling::eOptimal && (props.optimalTilingFeatures & features) == features)
+			return format;
+	}
+	throw std::runtime_error("failed to find supported format!");
 }

@@ -4,7 +4,7 @@ Renderer::Renderer(VulkanContext &ctx, Window &win) :
     context(ctx),
     window(win),
     swapchain(ctx, win),
-    graphicsPipeline(ctx, swapchain.surfaceFormat.format),
+    graphicsPipeline(ctx, swapchain.surfaceFormat.format, swapchain.depthFormat),
     texture(ctx, "textures/cat.jpg"),
     mesh(Mesh::createQuad(ctx))
 {
@@ -117,14 +117,29 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex)
 
 	// Before starting rendering, transition the swapchain image to vk::ImageLayout::eColorAttachmentOptimal
 	transition_image_layout(
-	    imageIndex,
+	    swapchain.images[imageIndex],
 	    vk::ImageLayout::eUndefined,
 	    vk::ImageLayout::eColorAttachmentOptimal,
+
 	    {},                                                        // srcAccessMask (no need to wait for previous operations)
 	    vk::AccessFlagBits2::eColorAttachmentWrite,                // dstAccessMask
 	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // srcStage
-	    vk::PipelineStageFlagBits2::eColorAttachmentOutput         // dstStage
+	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // dstStage
+		vk::ImageAspectFlagBits::eColor
 	);
+
+	transition_image_layout(
+		*swapchain.depthImage,
+		vk::ImageLayout::eUndefined,
+		vk::ImageLayout::eDepthAttachmentOptimal,
+
+		vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+		vk::AccessFlagBits2::eDepthStencilAttachmentRead | vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+		vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
+		vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
+		vk::ImageAspectFlagBits::eDepth
+	);
+
 	vk::ClearValue              clearColor     = vk::ClearColorValue(0.0f, 0.0f, 0.0f, 1.0f);
 	vk::RenderingAttachmentInfo attachmentInfo = {
 	    .imageView   = swapchain.imageViews[imageIndex],
@@ -132,11 +147,21 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex)
 	    .loadOp      = vk::AttachmentLoadOp::eClear,
 	    .storeOp     = vk::AttachmentStoreOp::eStore,
 	    .clearValue  = clearColor};
+	
+	vk::ClearValue depthClear = vk::ClearDepthStencilValue{.depth = 1.0f, .stencil = 0};
+	vk::RenderingAttachmentInfo depthAttachmentInfo = {
+		.imageView   = swapchain.depthImageView,
+		.imageLayout = vk::ImageLayout::eDepthAttachmentOptimal,
+		.loadOp      = vk::AttachmentLoadOp::eClear,
+		.storeOp     = vk::AttachmentStoreOp::eDontCare,
+		.clearValue  = depthClear};
+
 	vk::RenderingInfo renderingInfo = {
 	    .renderArea           = {.offset = {0, 0}, .extent = swapchain.extent},
 	    .layerCount           = 1,
 	    .colorAttachmentCount = 1,
-	    .pColorAttachments    = &attachmentInfo};
+	    .pColorAttachments    = &attachmentInfo,
+		.pDepthAttachment     = &depthAttachmentInfo};
 	commandBuffer.beginRendering(renderingInfo);
 	commandBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, *graphicsPipeline.handle);
 	// Negative height flips Y for Vulkan; see Uniform buffers.
@@ -148,25 +173,27 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex)
 
 	// After rendering, transition the swapchain image to vk::ImageLayout::ePresentSrcKHR
 	transition_image_layout(
-	    imageIndex,
+	    swapchain.images[imageIndex],
 	    vk::ImageLayout::eColorAttachmentOptimal,
 	    vk::ImageLayout::ePresentSrcKHR,
 	    vk::AccessFlagBits2::eColorAttachmentWrite,                // srcAccessMask
 	    {},                                                        // dstAccessMask
 	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // srcStage
-	    vk::PipelineStageFlagBits2::eBottomOfPipe                  // dstStage
+	    vk::PipelineStageFlagBits2::eBottomOfPipe,                 // dstStage
+		vk::ImageAspectFlagBits::eColor
 	);
 	commandBuffer.end();
 }
 
 void Renderer::transition_image_layout(
-    uint32_t                imageIndex,
+    vk::Image 				image,
     vk::ImageLayout         old_layout,
     vk::ImageLayout         new_layout,
     vk::AccessFlags2        src_access_mask,
     vk::AccessFlags2        dst_access_mask,
     vk::PipelineStageFlags2 src_stage_mask,
-    vk::PipelineStageFlags2 dst_stage_mask)
+    vk::PipelineStageFlags2 dst_stage_mask,
+	vk::ImageAspectFlags    aspectMask)
 {
 	vk::ImageMemoryBarrier2 barrier = {
 	    .srcStageMask        = src_stage_mask,
@@ -177,9 +204,9 @@ void Renderer::transition_image_layout(
 	    .newLayout           = new_layout,
 	    .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
 	    .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-	    .image               = swapchain.images[imageIndex],
+	    .image 				 = image,
 	    .subresourceRange    = {
-	        .aspectMask     = vk::ImageAspectFlagBits::eColor,
+	        .aspectMask 	= aspectMask,
 	        .baseMipLevel   = 0,
 	        .levelCount     = 1,
 	        .baseArrayLayer = 0,

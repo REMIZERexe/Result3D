@@ -5,6 +5,7 @@ Swapchain::Swapchain(VulkanContext &ctx, Window &win) :
 {
 	create();
 	createImageViews();
+	createDepthResources();
 }
 
 void Swapchain::create()
@@ -51,6 +52,10 @@ void Swapchain::cleanup()
 {
 	imageViews.clear();
 	handle = nullptr;
+
+	depthImageView   = nullptr;
+	depthImage       = nullptr;
+	depthImageMemory = nullptr;
 }
 
 void Swapchain::recreate()
@@ -72,6 +77,24 @@ void Swapchain::recreate()
 	cleanup();
 	create();
 	createImageViews();
+	createDepthResources();
+}
+
+void Swapchain::createDepthResources()
+{
+	depthFormat = context.findSupportedFormat(
+	    {vk::Format::eD32Sfloat, vk::Format::eD32SfloatS8Uint, vk::Format::eD24UnormS8Uint},
+	    vk::ImageTiling::eOptimal,
+	    vk::FormatFeatureFlagBits::eDepthStencilAttachment);
+
+	std::tie(depthImage, depthImageMemory) = context.createImage(extent.width,
+	                                                   extent.height,
+	                                                   depthFormat,
+	                                                   vk::ImageTiling::eOptimal,
+	                                                   vk::ImageUsageFlagBits::eDepthStencilAttachment,
+	                                                   vk::MemoryPropertyFlagBits::eDeviceLocal);
+
+	depthImageView = context.createImageView(*depthImage, depthFormat, vk::ImageAspectFlagBits::eDepth);
 }
 
 uint32_t Swapchain::chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &surfaceCapabilities)

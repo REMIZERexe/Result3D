@@ -15,6 +15,11 @@ class Swapchain
 	vk::Extent2D                     extent;             // was swapChainExtent
 	std::vector<vk::raii::ImageView> imageViews;         // was swapChainImageViews
 
+	vk::Format 			   depthFormat 		= vk::Format::eUndefined;
+	vk::raii::Image        depthImage       = nullptr;
+	vk::raii::DeviceMemory depthImageMemory = nullptr;
+	vk::raii::ImageView    depthImageView   = nullptr;
+
   private:
 	VulkanContext &context;
 	Window        &window;
@@ -22,6 +27,7 @@ class Swapchain
 	void create();              // was createSwapChain
 	void createImageViews();
 	void cleanup();             // was cleanupSwapChain
+	void createDepthResources();
 
 	static uint32_t                chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &);
 	static vk::SurfaceFormatKHR    chooseSwapSurfaceFormat(const std::vector<vk::SurfaceFormatKHR> &);
