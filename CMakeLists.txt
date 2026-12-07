@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(MyEngine LANGUAGES CXX)
+project(Result3D LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -29,10 +29,20 @@ FetchContent_Declare(stb
     GIT_TAG master
     GIT_SHALLOW TRUE)
 
-FetchContent_MakeAvailable(glfw glm stb)
+FetchContent_Declare(tinyobjloader
+    GIT_REPOSITORY https://github.com/tinyobjloader/tinyobjloader.git
+    GIT_TAG v2.0.0rc13
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(glfw glm stb tinyobjloader)
 
 file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
 add_executable(engine ${ENGINE_SOURCES})
+
+target_sources(engine PRIVATE
+    src/resources/app.rc
+)
 
 target_precompile_headers(engine PRIVATE ${CMAKE_SOURCE_DIR}/src/Common.h)
 
@@ -42,7 +52,12 @@ target_compile_definitions(engine PRIVATE
     SHADER_DIR="${CMAKE_SOURCE_DIR}/src/shaders"
     PROJECT_SRC_DIR="${CMAKE_SOURCE_DIR}/src")
 
-target_link_libraries(engine PRIVATE Vulkan::Vulkan glfw glm::glm)
+target_link_libraries(engine PRIVATE
+    Vulkan::Vulkan
+    glfw
+    glm::glm
+    tinyobjloader
+)
 target_include_directories(engine PRIVATE ${CMAKE_SOURCE_DIR}/src ${stb_SOURCE_DIR})
 
 # ---- Slang shader compilation ----
@@ -66,6 +81,11 @@ add_custom_command(
     DEPENDS ${SHADER_SLANG_SOURCES}
     COMMENT "Compiling Slang shaders"
     VERBATIM)
+
+# Make so Windows names my app correctly
+set_target_properties(engine PROPERTIES
+    OUTPUT_NAME "Result3D"
+)
 
 # ALL = built every time you build; add_dependencies = built before the engine
 add_custom_target(shaders ALL DEPENDS "${SHADERS_DIR}/slang.spv")

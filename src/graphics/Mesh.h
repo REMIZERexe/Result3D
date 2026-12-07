@@ -6,11 +6,14 @@
 class Mesh
 {
   public:
-	Mesh(VulkanContext &context, const std::vector<Vertex> &vertices, const std::vector<uint16_t> &indices);
+	Mesh(VulkanContext &context, const std::vector<Vertex> &vertices, const std::vector<uint32_t> &indices);
 	static Mesh createQuad(VulkanContext &context);
+	static Mesh loadModel(VulkanContext &context);
 	void draw(vk::raii::CommandBuffer &commandBuffer) const;
 
   private:
+	std::vector<Vertex>    vertices;
+	std::vector<uint32_t>  indices;
 	vk::raii::Buffer       vertexBuffer       = nullptr;
 	vk::raii::DeviceMemory vertexBufferMemory = nullptr;
 	vk::raii::Buffer       indexBuffer        = nullptr;

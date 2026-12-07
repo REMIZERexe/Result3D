@@ -1,13 +1,40 @@
 #include "core/Window.h"
 
+#include <stb_image.h>
+
 Window::Window(int width, int height, const char *title)
 {
-	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-	glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+    glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
-	window = glfwCreateWindow(width, height, title, nullptr, nullptr);
-	glfwSetWindowUserPointer(window, this);
-	glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
+    window = glfwCreateWindow(width, height, title, nullptr, nullptr);
+
+    if (!window)
+        throw std::runtime_error("Failed to create GLFW window!");
+
+    // Load window icon
+    int iconWidth, iconHeight, channels;
+
+    unsigned char* pixels = stbi_load(
+        "resources/Result3D.jpg",
+        &iconWidth,
+        &iconHeight,
+        &channels,
+        STBI_rgb_alpha
+    );
+
+    GLFWimage image{};
+    image.width = iconWidth;
+    image.height = iconHeight;
+    image.pixels = pixels;
+
+    glfwSetWindowIcon(window, 1, &image);
+
+    stbi_image_free(pixels);
+
+    // Configure window callbacks
+    glfwSetWindowUserPointer(window, this);
+    glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
 }
 
 Window::~Window()

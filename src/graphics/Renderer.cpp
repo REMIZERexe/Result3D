@@ -6,7 +6,7 @@ Renderer::Renderer(VulkanContext &ctx, Window &win) :
     swapchain(ctx, win),
     graphicsPipeline(ctx, swapchain.surfaceFormat.format, swapchain.depthFormat),
     texture(ctx, "textures/cat.jpg"),
-    mesh(Mesh::createQuad(ctx))
+    mesh(Mesh::loadModel(ctx))
 {
 	createUniformBuffers();
 	createDescriptorPool();
