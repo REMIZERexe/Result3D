@@ -44,7 +44,7 @@ void Swapchain::createImageViews()
 	imageViews.reserve(images.size());
 	for (auto &image : images)
 	{
-		imageViews.emplace_back(context.createImageView(image, surfaceFormat.format));
+		imageViews.emplace_back(context.createImageView(image, surfaceFormat.format, vk::ImageAspectFlagBits::eColor, 1));
 	}
 }
 
@@ -89,12 +89,13 @@ void Swapchain::createDepthResources()
 
 	std::tie(depthImage, depthImageMemory) = context.createImage(extent.width,
 	                                                   extent.height,
+													   1,
 	                                                   depthFormat,
 	                                                   vk::ImageTiling::eOptimal,
 	                                                   vk::ImageUsageFlagBits::eDepthStencilAttachment,
 	                                                   vk::MemoryPropertyFlagBits::eDeviceLocal);
 
-	depthImageView = context.createImageView(*depthImage, depthFormat, vk::ImageAspectFlagBits::eDepth);
+	depthImageView = context.createImageView(*depthImage, depthFormat, vk::ImageAspectFlagBits::eDepth, 1);
 }
 
 uint32_t Swapchain::chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &surfaceCapabilities)

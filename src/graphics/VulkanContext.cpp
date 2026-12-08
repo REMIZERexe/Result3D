@@ -247,12 +247,12 @@ void VulkanContext::copyBuffer(vk::raii::Buffer &srcBuffer, vk::raii::Buffer &ds
 	endSingleTimeCommands(std::move(commandCopyBuffer));
 }
 
-std::pair<vk::raii::Image, vk::raii::DeviceMemory> VulkanContext::createImage(uint32_t width, uint32_t height, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk::MemoryPropertyFlags properties)
+std::pair<vk::raii::Image, vk::raii::DeviceMemory> VulkanContext::createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk::MemoryPropertyFlags properties)
 {
 	vk::ImageCreateInfo imageInfo{.imageType   = vk::ImageType::e2D,
 	                              .format      = format,
 	                              .extent      = {width, height, 1},
-	                              .mipLevels   = 1,
+	                              .mipLevels   = mipLevels,
 	                              .arrayLayers = 1,
 	                              .samples     = vk::SampleCountFlagBits::e1,
 	                              .tiling      = tiling,
@@ -270,13 +270,13 @@ std::pair<vk::raii::Image, vk::raii::DeviceMemory> VulkanContext::createImage(ui
 	return {std::move(image), std::move(imageMemory)};
 }
 
-vk::raii::ImageView VulkanContext::createImageView(vk::Image const &image, vk::Format format, vk::ImageAspectFlags aspectFlags)
+vk::raii::ImageView VulkanContext::createImageView(vk::Image const &image, vk::Format format, vk::ImageAspectFlags aspectFlags, uint32_t mipLevels)
 {
 	vk::ImageViewCreateInfo viewInfo{
 	    .image            = image,
 	    .viewType         = vk::ImageViewType::e2D,
 	    .format           = format,
-	    .subresourceRange = {.aspectMask = aspectFlags, .baseMipLevel = 0, .levelCount = 1, .baseArrayLayer = 0, .layerCount = 1}};
+	    .subresourceRange = {.aspectMask = aspectFlags, .baseMipLevel = 0, .levelCount = mipLevels, .baseArrayLayer = 0, .layerCount = 1}};
 	return vk::raii::ImageView(device, viewInfo);
 }
 
