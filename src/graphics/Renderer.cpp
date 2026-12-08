@@ -129,6 +129,16 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex)
 	);
 
 	transition_image_layout(
+		*context.colorImage,
+		vk::ImageLayout::eUndefined,
+		vk::ImageLayout::eColorAttachmentOptimal,
+		vk::AccessFlagBits2::eColorAttachmentWrite,
+		vk::AccessFlagBits2::eColorAttachmentWrite,
+		vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+		vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+		vk::ImageAspectFlagBits::eColor);
+
+	transition_image_layout(
 		*swapchain.depthImage,
 		vk::ImageLayout::eUndefined,
 		vk::ImageLayout::eDepthAttachmentOptimal,
@@ -142,11 +152,14 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex)
 
 	vk::ClearValue              clearColor     = vk::ClearColorValue(0.0f, 0.0f, 0.0f, 1.0f);
 	vk::RenderingAttachmentInfo attachmentInfo = {
-	    .imageView   = swapchain.imageViews[imageIndex],
-	    .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
-	    .loadOp      = vk::AttachmentLoadOp::eClear,
-	    .storeOp     = vk::AttachmentStoreOp::eStore,
-	    .clearValue  = clearColor};
+	    .imageView          = context.colorImageView,
+		.imageLayout        = vk::ImageLayout::eColorAttachmentOptimal,
+		.resolveMode        = vk::ResolveModeFlagBits::eAverage,
+		.resolveImageView   = swapchain.imageViews[imageIndex],
+		.resolveImageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+		.loadOp             = vk::AttachmentLoadOp::eClear,
+		.storeOp            = vk::AttachmentStoreOp::eStore,
+		.clearValue         = clearColor};
 	
 	vk::ClearValue depthClear = vk::ClearDepthStencilValue{.depth = 1.0f, .stencil = 0};
 	vk::RenderingAttachmentInfo depthAttachmentInfo = {

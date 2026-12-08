@@ -37,6 +37,7 @@ void Texture::createTextureImage(const std::string &path)
 	std::tie(image, imageMemory) = context.createImage(texWidth,
 	                                                   texHeight,
 													   mipLevels,
+													   vk::SampleCountFlagBits::e1,
 	                                                   vk::Format::eR8G8B8A8Srgb,
 	                                                   vk::ImageTiling::eOptimal,
 	                                                   vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eTransferSrc | vk::ImageUsageFlagBits::eSampled,

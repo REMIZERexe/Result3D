@@ -42,7 +42,7 @@ void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat, vk::Format
 	                                                    .depthBiasEnable         = vk::False,
 	                                                    .lineWidth               = 1.0f};
 
-	vk::PipelineMultisampleStateCreateInfo multisampling{.rasterizationSamples = vk::SampleCountFlagBits::e1, .sampleShadingEnable = vk::False};
+	vk::PipelineMultisampleStateCreateInfo multisampling{.rasterizationSamples = context.msaaSamples};
 
 	vk::PipelineColorBlendAttachmentState colorBlendAttachment{
 	    .blendEnable    = vk::False,

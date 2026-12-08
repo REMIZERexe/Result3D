@@ -77,6 +77,7 @@ void Swapchain::recreate()
 	cleanup();
 	create();
 	createImageViews();
+	context.createColorResources();
 	createDepthResources();
 }
 
@@ -90,6 +91,7 @@ void Swapchain::createDepthResources()
 	std::tie(depthImage, depthImageMemory) = context.createImage(extent.width,
 	                                                   extent.height,
 													   1,
+													   context.msaaSamples,
 	                                                   depthFormat,
 	                                                   vk::ImageTiling::eOptimal,
 	                                                   vk::ImageUsageFlagBits::eDepthStencilAttachment,

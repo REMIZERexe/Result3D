@@ -1,4 +1,5 @@
 #include "graphics/VulkanContext.h"
+#include "graphics/Swapchain.h"
 
 static const std::vector<char const *> validationLayers = {
     "VK_LAYER_KHRONOS_validation"};
@@ -33,7 +34,7 @@ static std::vector<const char *> getRequiredInstanceExtensions()
 	return extensions;
 }
 
-VulkanContext::VulkanContext(Window &window)
+VulkanContext::VulkanContext(Window &window) : swapchain(*this, window)
 {
 	createInstance();
 	setupDebugMessenger();
@@ -41,6 +42,7 @@ VulkanContext::VulkanContext(Window &window)
 	pickPhysicalDevice();
 	createLogicalDevice();
 	createCommandPool();
+	createColorResources();
 }
 
 void VulkanContext::createInstance()
@@ -165,6 +167,7 @@ void VulkanContext::pickPhysicalDevice()
 		throw std::runtime_error("failed to find a suitable GPU!");
 	}
 	physicalDevice = *devIter;
+	msaaSamples    = getMaxUsableSampleCount();
 }
 
 void VulkanContext::createLogicalDevice()
@@ -229,6 +232,21 @@ uint32_t VulkanContext::findMemoryType(uint32_t typeFilter, vk::MemoryPropertyFl
 	throw std::runtime_error("failed to find suitable memory type!");
 }
 
+vk::SampleCountFlagBits VulkanContext::getMaxUsableSampleCount()
+{
+  	vk::PhysicalDeviceProperties physicalDeviceProperties = physicalDevice.getProperties();
+
+  	vk::SampleCountFlags counts = physicalDeviceProperties.limits.framebufferColorSampleCounts & physicalDeviceProperties.limits.framebufferDepthSampleCounts;
+  	if (counts & vk::SampleCountFlagBits::e64) { return vk::SampleCountFlagBits::e64; }
+  	if (counts & vk::SampleCountFlagBits::e32) { return vk::SampleCountFlagBits::e32; }
+  	if (counts & vk::SampleCountFlagBits::e16) { return vk::SampleCountFlagBits::e16; }
+  	if (counts & vk::SampleCountFlagBits::e8) { return vk::SampleCountFlagBits::e8; }
+  	if (counts & vk::SampleCountFlagBits::e4) { return vk::SampleCountFlagBits::e4; }
+  	if (counts & vk::SampleCountFlagBits::e2) { return vk::SampleCountFlagBits::e2; }
+
+  	return vk::SampleCountFlagBits::e1;
+}
+
 std::pair<vk::raii::Buffer, vk::raii::DeviceMemory> VulkanContext::createBuffer(vk::DeviceSize size, vk::BufferUsageFlags usage, vk::MemoryPropertyFlags properties)
 {
 	vk::BufferCreateInfo   bufferInfo{.size = size, .usage = usage, .sharingMode = vk::SharingMode::eExclusive};
@@ -247,14 +265,29 @@ void VulkanContext::copyBuffer(vk::raii::Buffer &srcBuffer, vk::raii::Buffer &ds
 	endSingleTimeCommands(std::move(commandCopyBuffer));
 }
 
-std::pair<vk::raii::Image, vk::raii::DeviceMemory> VulkanContext::createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk::MemoryPropertyFlags properties)
+void VulkanContext::createColorResources()
+{
+  vk::Format colorFormat = swapchain.surfaceFormat.format;
+
+  std::tie(colorImage, colorImageMemory) = createImage(swapchain.extent.width,
+                                                       swapchain.extent.height,
+                                                       1,
+                                                       msaaSamples,
+                                                       colorFormat,
+                                                       vk::ImageTiling::eOptimal,
+                                                       vk::ImageUsageFlagBits::eTransientAttachment | vk::ImageUsageFlagBits::eColorAttachment,
+                                                       vk::MemoryPropertyFlagBits::eDeviceLocal);
+  colorImageView                         = createImageView(colorImage, colorFormat, vk::ImageAspectFlagBits::eColor, 1);
+}
+
+std::pair<vk::raii::Image, vk::raii::DeviceMemory> VulkanContext::createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::SampleCountFlagBits numSamples, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk::MemoryPropertyFlags properties)
 {
 	vk::ImageCreateInfo imageInfo{.imageType   = vk::ImageType::e2D,
 	                              .format      = format,
 	                              .extent      = {width, height, 1},
 	                              .mipLevels   = mipLevels,
 	                              .arrayLayers = 1,
-	                              .samples     = vk::SampleCountFlagBits::e1,
+	                              .samples     = numSamples,
 	                              .tiling      = tiling,
 	                              .usage       = usage,
 	                              .sharingMode = vk::SharingMode::eExclusive};

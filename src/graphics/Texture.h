@@ -7,11 +7,12 @@ class Texture
   public:
 	Texture(VulkanContext &ctx, const std::string &path);
 
-	vk::raii::Image        image       = nullptr;
-	vk::raii::DeviceMemory imageMemory = nullptr;
-	vk::raii::ImageView    imageView   = nullptr;
-	vk::raii::Sampler      sampler     = nullptr;
-	uint32_t               mipLevels   = 0;
+	vk::raii::Image         image       = nullptr;
+	vk::raii::DeviceMemory  imageMemory = nullptr;
+	vk::raii::ImageView     imageView   = nullptr;
+	vk::raii::Sampler       sampler     = nullptr;
+	uint32_t                mipLevels   = 0;
+	vk::SampleCountFlagBits msaaSamples = vk::SampleCountFlagBits::e1;
 
   private:
 	VulkanContext &context;
