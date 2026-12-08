@@ -1,7 +1,8 @@
 #pragma once
 #include "Common.h"
 #include "core/Window.h"
-#include "graphics/VulkanContext.h"
+
+class VulkanContext;
 
 class Swapchain
 {
@@ -20,6 +21,10 @@ class Swapchain
 	vk::raii::DeviceMemory depthImageMemory = nullptr;
 	vk::raii::ImageView    depthImageView   = nullptr;
 
+	vk::raii::Image        colorImage       = nullptr;
+	vk::raii::DeviceMemory colorImageMemory = nullptr;
+	vk::raii::ImageView    colorImageView   = nullptr;
+
   private:
 	VulkanContext &context;
 	Window        &window;
@@ -28,6 +33,7 @@ class Swapchain
 	void createImageViews();
 	void cleanup();             // was cleanupSwapChain
 	void createDepthResources();
+	void createColorResources();
 
 	static uint32_t                chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &);
 	static vk::SurfaceFormatKHR    chooseSwapSurfaceFormat(const std::vector<vk::SurfaceFormatKHR> &);

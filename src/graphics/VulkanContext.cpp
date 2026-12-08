@@ -1,5 +1,4 @@
 #include "graphics/VulkanContext.h"
-#include "graphics/Swapchain.h"
 
 static const std::vector<char const *> validationLayers = {
     "VK_LAYER_KHRONOS_validation"};
@@ -34,7 +33,7 @@ static std::vector<const char *> getRequiredInstanceExtensions()
 	return extensions;
 }
 
-VulkanContext::VulkanContext(Window &window) : swapchain(*this, window)
+VulkanContext::VulkanContext(Window &window)
 {
 	createInstance();
 	setupDebugMessenger();
@@ -42,7 +41,6 @@ VulkanContext::VulkanContext(Window &window) : swapchain(*this, window)
 	pickPhysicalDevice();
 	createLogicalDevice();
 	createCommandPool();
-	createColorResources();
 }
 
 void VulkanContext::createInstance()
@@ -263,21 +261,6 @@ void VulkanContext::copyBuffer(vk::raii::Buffer &srcBuffer, vk::raii::Buffer &ds
 	vk::raii::CommandBuffer commandCopyBuffer = beginSingleTimeCommands();
 	commandCopyBuffer.copyBuffer(*srcBuffer, *dstBuffer, vk::BufferCopy{.size = size});
 	endSingleTimeCommands(std::move(commandCopyBuffer));
-}
-
-void VulkanContext::createColorResources()
-{
-  vk::Format colorFormat = swapchain.surfaceFormat.format;
-
-  std::tie(colorImage, colorImageMemory) = createImage(swapchain.extent.width,
-                                                       swapchain.extent.height,
-                                                       1,
-                                                       msaaSamples,
-                                                       colorFormat,
-                                                       vk::ImageTiling::eOptimal,
-                                                       vk::ImageUsageFlagBits::eTransientAttachment | vk::ImageUsageFlagBits::eColorAttachment,
-                                                       vk::MemoryPropertyFlagBits::eDeviceLocal);
-  colorImageView                         = createImageView(colorImage, colorFormat, vk::ImageAspectFlagBits::eColor, 1);
 }
 
 std::pair<vk::raii::Image, vk::raii::DeviceMemory> VulkanContext::createImage(uint32_t width, uint32_t height, uint32_t mipLevels, vk::SampleCountFlagBits numSamples, vk::Format format, vk::ImageTiling tiling, vk::ImageUsageFlags usage, vk::MemoryPropertyFlags properties)

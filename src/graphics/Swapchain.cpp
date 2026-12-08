@@ -1,10 +1,12 @@
 #include "graphics/Swapchain.h"
+#include "graphics/VulkanContext.h"
 
 Swapchain::Swapchain(VulkanContext &ctx, Window &win) :
     context(ctx), window(win)
 {
 	create();
 	createImageViews();
+	createColorResources();
 	createDepthResources();
 }
 
@@ -53,6 +55,10 @@ void Swapchain::cleanup()
 	imageViews.clear();
 	handle = nullptr;
 
+	colorImageView   = nullptr;
+	colorImage       = nullptr;
+	colorImageMemory = nullptr;
+
 	depthImageView   = nullptr;
 	depthImage       = nullptr;
 	depthImageMemory = nullptr;
@@ -77,7 +83,7 @@ void Swapchain::recreate()
 	cleanup();
 	create();
 	createImageViews();
-	context.createColorResources();
+	createColorResources();
 	createDepthResources();
 }
 
@@ -98,6 +104,19 @@ void Swapchain::createDepthResources()
 	                                                   vk::MemoryPropertyFlagBits::eDeviceLocal);
 
 	depthImageView = context.createImageView(*depthImage, depthFormat, vk::ImageAspectFlagBits::eDepth, 1);
+}
+
+void Swapchain::createColorResources()
+{
+	std::tie(colorImage, colorImageMemory) = context.createImage(
+	    extent.width, extent.height, 1,
+	    context.msaaSamples,
+	    surfaceFormat.format,
+	    vk::ImageTiling::eOptimal,
+	    vk::ImageUsageFlagBits::eTransientAttachment | vk::ImageUsageFlagBits::eColorAttachment,
+	    vk::MemoryPropertyFlagBits::eDeviceLocal);
+
+	colorImageView = context.createImageView(*colorImage, surfaceFormat.format, vk::ImageAspectFlagBits::eColor, 1);
 }
 
 uint32_t Swapchain::chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &surfaceCapabilities)
