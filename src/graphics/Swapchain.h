@@ -10,11 +10,11 @@ class Swapchain
 	Swapchain(VulkanContext &ctx, Window &win);
 	void recreate();
 
-	vk::raii::SwapchainKHR           handle = nullptr;   // was swapChain
-	std::vector<vk::Image>           images;             // was swapChainImages
-	vk::SurfaceFormatKHR             surfaceFormat;      // was swapChainSurfaceFormat
-	vk::Extent2D                     extent;             // was swapChainExtent
-	std::vector<vk::raii::ImageView> imageViews;         // was swapChainImageViews
+	vk::raii::SwapchainKHR           handle = nullptr;
+	std::vector<vk::Image>           images;
+	vk::SurfaceFormatKHR             surfaceFormat;
+	vk::Extent2D                     extent;
+	std::vector<vk::raii::ImageView> imageViews;
 
 	vk::Format 			   depthFormat 		= vk::Format::eUndefined;
 	vk::raii::Image        depthImage       = nullptr;
@@ -29,9 +29,9 @@ class Swapchain
 	VulkanContext &context;
 	Window        &window;
 
-	void create();              // was createSwapChain
+	void create();
 	void createImageViews();
-	void cleanup();             // was cleanupSwapChain
+	void cleanup();
 	void createDepthResources();
 	void createColorResources();
 

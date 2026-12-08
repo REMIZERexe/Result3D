@@ -11,8 +11,8 @@ class Application
 	void run();
 
   private:
-	Window        window;      // 1st: created first, destroyed last
-	VulkanContext context;     // 2nd
-	Renderer      renderer;    // 3rd: destroyed first
+	Window        window;
+	VulkanContext context;
+	Renderer      renderer;
 	void mainLoop();
 };

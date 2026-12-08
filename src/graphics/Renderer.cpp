@@ -115,16 +115,15 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex)
 	auto &commandBuffer = commandBuffers[frameIndex];
 	commandBuffer.begin({});
 
-	// Before starting rendering, transition the swapchain image to vk::ImageLayout::eColorAttachmentOptimal
 	transition_image_layout(
 	    swapchain.images[imageIndex],
 	    vk::ImageLayout::eUndefined,
 	    vk::ImageLayout::eColorAttachmentOptimal,
 
-	    {},                                                        // srcAccessMask (no need to wait for previous operations)
-	    vk::AccessFlagBits2::eColorAttachmentWrite,                // dstAccessMask
-	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // srcStage
-	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // dstStage
+	    {},
+	    vk::AccessFlagBits2::eColorAttachmentWrite,
+	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,
 		vk::ImageAspectFlagBits::eColor
 	);
 
@@ -178,22 +177,20 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex)
 		.pDepthAttachment     = &depthAttachmentInfo};
 	commandBuffer.beginRendering(renderingInfo);
 	commandBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, *graphicsPipeline.handle);
-	// Negative height flips Y for Vulkan; see Uniform buffers.
 	commandBuffer.setViewport(0, vk::Viewport(0.0f, static_cast<float>(swapchain.extent.height), static_cast<float>(swapchain.extent.width), -static_cast<float>(swapchain.extent.height), 0.0f, 1.0f));
 	commandBuffer.setScissor(0, vk::Rect2D(vk::Offset2D(0, 0), swapchain.extent));
 	commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 0, *descriptorSets[frameIndex], nullptr);
 	mesh.draw(commandBuffer);
 	commandBuffer.endRendering();
 
-	// After rendering, transition the swapchain image to vk::ImageLayout::ePresentSrcKHR
 	transition_image_layout(
 	    swapchain.images[imageIndex],
 	    vk::ImageLayout::eColorAttachmentOptimal,
 	    vk::ImageLayout::ePresentSrcKHR,
-	    vk::AccessFlagBits2::eColorAttachmentWrite,                // srcAccessMask
-	    {},                                                        // dstAccessMask
-	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // srcStage
-	    vk::PipelineStageFlagBits2::eBottomOfPipe,                 // dstStage
+	    vk::AccessFlagBits2::eColorAttachmentWrite,
+	    {},
+	    vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+	    vk::PipelineStageFlagBits2::eBottomOfPipe,
 		vk::ImageAspectFlagBits::eColor
 	);
 	commandBuffer.end();
@@ -234,33 +231,27 @@ void Renderer::transition_image_layout(
 
 void Renderer::drawFrame()
 {
-	// Note: inFlightFences, presentCompleteSemaphores, and commandBuffers are indexed by frameIndex,
-	//       while renderFinishedSemaphores is indexed by imageIndex
 	auto fenceResult = context.device.waitForFences(*inFlightFences[frameIndex], vk::True, UINT64_MAX);
 	if (fenceResult != vk::Result::eSuccess)
 	{
-		throw std::runtime_error("failed to wait for fence!");
+		throw std::runtime_error("Result3D Renderer: Failed to wait for fence!");
 	}
 
 	auto [result, imageIndex] = swapchain.handle.acquireNextImage(UINT64_MAX, *presentCompleteSemaphores[frameIndex], nullptr);
 
-	// Due to VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS being defined, eErrorOutOfDateKHR can be checked as a result
-	// here and does not need to be caught by an exception.
 	if (result == vk::Result::eErrorOutOfDateKHR)
 	{
 		swapchain.recreate();
 		return;
 	}
-	// On other success codes than eSuccess and eSuboptimalKHR we just throw an exception.
-	// On any error code, aquireNextImage already threw an exception.
+
 	if (result != vk::Result::eSuccess && result != vk::Result::eSuboptimalKHR)
 	{
 		assert(result == vk::Result::eTimeout || result == vk::Result::eNotReady);
-		throw std::runtime_error("failed to acquire swap chain image!");
+		throw std::runtime_error("Result3D Renderer: Failed to acquire swap chain image!");
 	}
 	updateUniformBuffer(frameIndex);
 
-	// Only reset the fence if we are submitting work
 	context.device.resetFences(*inFlightFences[frameIndex]);
 
 	commandBuffers[frameIndex].reset();
@@ -282,8 +273,7 @@ void Renderer::drawFrame()
 	                                        .pSwapchains        = &*swapchain.handle,
 	                                        .pImageIndices      = &imageIndex};
 	result = context.queue.presentKHR(presentInfoKHR);
-	// Due to VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS being defined, eErrorOutOfDateKHR can be checked as a result
-	// here and does not need to be caught by an exception.
+
 	if ((result == vk::Result::eSuboptimalKHR) || (result == vk::Result::eErrorOutOfDateKHR) || window.framebufferResized)
 	{
 		window.framebufferResized = false;
@@ -291,7 +281,6 @@ void Renderer::drawFrame()
 	}
 	else
 	{
-		// There are no other success codes than eSuccess; on any error code, presentKHR already threw an exception.
 		assert(result == vk::Result::eSuccess);
 	}
 	frameIndex = (frameIndex + 1) % MAX_FRAMES_IN_FLIGHT;

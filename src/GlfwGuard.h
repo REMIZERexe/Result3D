@@ -10,7 +10,7 @@ struct GlfwGuard
 	{
 		if (!glfwInit())
 		{
-			throw std::runtime_error("failed to initialize GLFW!");
+			throw std::runtime_error("GLFW: Failed to initialize GLFW!");
 		}
 	}
 

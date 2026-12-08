@@ -9,7 +9,6 @@ Mesh::Mesh(VulkanContext &context, const std::vector<Vertex> &vertices, const st
 {
 	indexCount = static_cast<uint32_t>(indices.size());
 
-	// ---- vertex buffer (was createVertexBuffer) ----
 	{
 		vk::DeviceSize bufferSize = sizeof(vertices[0]) * vertices.size();
 
@@ -26,7 +25,6 @@ Mesh::Mesh(VulkanContext &context, const std::vector<Vertex> &vertices, const st
 		context.copyBuffer(stagingBuffer, vertexBuffer, bufferSize);
 	}
 
-	// ---- index buffer (was createIndexBuffer) ----
 	{
 		vk::DeviceSize bufferSize = sizeof(indices[0]) * indices.size();
 

@@ -10,9 +10,8 @@ Window::Window(int width, int height, const char *title)
     window = glfwCreateWindow(width, height, title, nullptr, nullptr);
 
     if (!window)
-        throw std::runtime_error("Failed to create GLFW window!");
+        throw std::runtime_error("GLFW: Failed to create a window!");
 
-    // Load window icon
     int iconWidth, iconHeight, channels;
 
     unsigned char* pixels = stbi_load(
@@ -32,7 +31,6 @@ Window::Window(int width, int height, const char *title)
 
     stbi_image_free(pixels);
 
-    // Configure window callbacks
     glfwSetWindowUserPointer(window, this);
     glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
 }

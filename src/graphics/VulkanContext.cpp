@@ -13,7 +13,7 @@ static VKAPI_ATTR vk::Bool32 VKAPI_CALL debugCallback(vk::DebugUtilsMessageSever
 {
 	if (severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eError || severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning)
 	{
-		std::cerr << "validation layer: type " << to_string(type) << " msg: " << pCallbackData->pMessage << std::endl;
+		std::cerr << "Vulkan: Validation layer: type " << to_string(type) << " msg: " << pCallbackData->pMessage << std::endl;
 	}
 
 	return vk::False;
@@ -51,14 +51,12 @@ void VulkanContext::createInstance()
 	                                      .engineVersion      = VK_MAKE_VERSION(1, 0, 0),
 	                                      .apiVersion         = vk::ApiVersion14};
 
-	// Get the required layers
 	std::vector<char const *> requiredLayers;
 	if (enableValidationLayers)
 	{
 		requiredLayers.assign(validationLayers.begin(), validationLayers.end());
 	}
 
-	// Check if the required layers are supported by the Vulkan implementation.
 	auto layerProperties    = raiiContext.enumerateInstanceLayerProperties();
 	auto unsupportedLayerIt = std::ranges::find_if(requiredLayers,
 	                                               [&layerProperties](auto const &requiredLayer) {
@@ -67,13 +65,11 @@ void VulkanContext::createInstance()
 	                                               });
 	if (unsupportedLayerIt != requiredLayers.end())
 	{
-		throw std::runtime_error("Required layer not supported: " + std::string(*unsupportedLayerIt));
+		throw std::runtime_error("Vulkan: Required validation layer not supported: " + std::string(*unsupportedLayerIt));
 	}
 
-	// Get the required extensions.
 	auto requiredExtensions = getRequiredInstanceExtensions();
 
-	// Check if the required extensions are supported by the Vulkan implementation.
 	auto extensionProperties = raiiContext.enumerateInstanceExtensionProperties();
 	auto unsupportedPropertyIt =
 	    std::ranges::find_if(requiredExtensions,
@@ -83,7 +79,7 @@ void VulkanContext::createInstance()
 	                         });
 	if (unsupportedPropertyIt != requiredExtensions.end())
 	{
-		throw std::runtime_error("Required extension not supported: " + std::string(*unsupportedPropertyIt));
+		throw std::runtime_error("Vulkan: Required extension not supported: " + std::string(*unsupportedPropertyIt));
 	}
 
 	vk::InstanceCreateInfo createInfo{.pApplicationInfo        = &appInfo,
@@ -114,17 +110,15 @@ void VulkanContext::createSurface(Window &window)
 	VkSurfaceKHR _surface;
 	if (glfwCreateWindowSurface(*instance, window.handle(), nullptr, &_surface) != 0)
 	{
-		throw std::runtime_error("failed to create window surface!");
+		throw std::runtime_error("GLFW: Failed to create window surface!");
 	}
 	surface = vk::raii::SurfaceKHR(instance, _surface);
 }
 
 bool VulkanContext::isDeviceSuitable(vk::raii::PhysicalDevice const &physicalDevice)
 {
-	// Check if the physicalDevice supports the Vulkan 1.3 API version
 	bool supportsVulkan1_3 = physicalDevice.getProperties().apiVersion >= VK_API_VERSION_1_3;
 
-	// Check if any of the queue families support both graphics and presentation to our surface
 	auto     queueFamilies = physicalDevice.getQueueFamilyProperties();
 	uint32_t qfpIndex      = 0;
 	bool     supportsGraphicsAndPresent =
@@ -135,7 +129,6 @@ bool VulkanContext::isDeviceSuitable(vk::raii::PhysicalDevice const &physicalDev
 		                        return suitable;
 	                        });
 
-	// Check if all required physicalDevice extensions are available
 	auto availableDeviceExtensions = physicalDevice.enumerateDeviceExtensionProperties();
 	bool supportsAllRequiredExtensions =
 	    std::ranges::all_of(requiredDeviceExtension,
@@ -144,7 +137,6 @@ bool VulkanContext::isDeviceSuitable(vk::raii::PhysicalDevice const &physicalDev
 		                                                   [requiredDeviceExtension](auto const &availableDeviceExtension) { return strcmp(availableDeviceExtension.extensionName, requiredDeviceExtension) == 0; });
 	                        });
 
-	// Check if the physicalDevice supports the required features
 	auto features                 = physicalDevice.template getFeatures2<vk::PhysicalDeviceFeatures2,
 	                                                                     vk::PhysicalDeviceVulkan13Features,
 	                                                                     vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
@@ -152,7 +144,6 @@ bool VulkanContext::isDeviceSuitable(vk::raii::PhysicalDevice const &physicalDev
 	                                features.template get<vk::PhysicalDeviceVulkan13Features>().dynamicRendering &&
 	                                features.template get<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>().extendedDynamicState;
 
-	// Return true if the physicalDevice meets all the criteria
 	return supportsVulkan1_3 && supportsGraphicsAndPresent && supportsAllRequiredExtensions && supportsRequiredFeatures;
 }
 
@@ -162,7 +153,7 @@ void VulkanContext::pickPhysicalDevice()
 	auto const                            devIter         = std::ranges::find_if(physicalDevices, [&](auto const &physicalDevice) { return isDeviceSuitable(physicalDevice); });
 	if (devIter == physicalDevices.end())
 	{
-		throw std::runtime_error("failed to find a suitable GPU!");
+		throw std::runtime_error("Vulkan: Failed to find a suitable GPU!");
 	}
 	physicalDevice = *devIter;
 	msaaSamples    = getMaxUsableSampleCount();
@@ -172,30 +163,26 @@ void VulkanContext::createLogicalDevice()
 {
 	std::vector<vk::QueueFamilyProperties> queueFamilyProperties = physicalDevice.getQueueFamilyProperties();
 
-	// get the first index into queueFamilyProperties which supports both graphics and present
 	for (uint32_t qfpIndex = 0; qfpIndex < queueFamilyProperties.size(); qfpIndex++)
 	{
 		if ((queueFamilyProperties[qfpIndex].queueFlags & vk::QueueFlagBits::eGraphics) &&
 		    physicalDevice.getSurfaceSupportKHR(qfpIndex, *surface))
 		{
-			// found a queue family that supports both graphics and present
 			queueIndex = qfpIndex;
 			break;
 		}
 	}
 	if (queueIndex == ~0)
 	{
-		throw std::runtime_error("Could not find a queue for graphics and present -> terminating");
+		throw std::runtime_error("Vulkan: Could not find a queue for graphics and present. Terminating...");
 	}
 
-	// query for Vulkan 1.3 features
 	vk::StructureChain<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan13Features, vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT> featureChain = {
-	    {.features = {.samplerAnisotropy = true}},                   // vk::PhysicalDeviceFeatures2
-	    {.synchronization2 = true, .dynamicRendering = true},        // vk::PhysicalDeviceVulkan13Features
-	    {.extendedDynamicState = true}                               // vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT
+	    {.features = {.samplerAnisotropy = true}},
+	    {.synchronization2 = true, .dynamicRendering = true},
+	    {.extendedDynamicState = true}
 	};
 
-	// create a Device
 	float                     queuePriority = 0.5f;
 	vk::DeviceQueueCreateInfo deviceQueueCreateInfo{.queueFamilyIndex = queueIndex, .queueCount = 1, .pQueuePriorities = &queuePriority};
 	vk::DeviceCreateInfo      deviceCreateInfo{.pNext                   = &featureChain.get<vk::PhysicalDeviceFeatures2>(),
@@ -227,7 +214,7 @@ uint32_t VulkanContext::findMemoryType(uint32_t typeFilter, vk::MemoryPropertyFl
 		}
 	}
 
-	throw std::runtime_error("failed to find suitable memory type!");
+	throw std::runtime_error("Vulkan: Failed to find suitable memory type!");
 }
 
 vk::SampleCountFlagBits VulkanContext::getMaxUsableSampleCount()
@@ -326,5 +313,5 @@ vk::Format VulkanContext::findSupportedFormat(const std::vector<vk::Format> &can
 		if (tiling == vk::ImageTiling::eOptimal && (props.optimalTilingFeatures & features) == features)
 			return format;
 	}
-	throw std::runtime_error("failed to find supported format!");
+	throw std::runtime_error("Vulkan: Failed to find supported format!");
 }

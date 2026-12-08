@@ -1,13 +1,13 @@
 #pragma once
 #include "Common.h"
-#include "GlfwGuard.h"      // must come after Common.h
+#include "GlfwGuard.h"
 
 class Window
 {
   public:
 	Window(int width, int height, const char *title);
 	~Window();
-	Window(const Window &)            = delete;   // GLFW stores 'this', so no copying
+	Window(const Window &)            = delete;
 	Window &operator=(const Window &) = delete;
 
 	bool        shouldClose() const;
@@ -19,7 +19,7 @@ class Window
 	bool framebufferResized = false;
 
   private:
-	GlfwGuard   glfwGuard;          // keep FIRST so GLFW outlives the window
+	GlfwGuard   glfwGuard;
 	GLFWwindow *window = nullptr;
 	static void framebufferResizeCallback(GLFWwindow *window, int width, int height);
 };

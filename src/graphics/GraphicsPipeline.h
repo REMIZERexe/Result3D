@@ -9,8 +9,8 @@ class GraphicsPipeline
 	GraphicsPipeline(VulkanContext &ctx, vk::Format colorFormat, vk::Format depthFormat);
 
 	vk::raii::DescriptorSetLayout descriptorSetLayout = nullptr;
-	vk::raii::PipelineLayout      layout              = nullptr;   // was pipelineLayout
-	vk::raii::Pipeline            handle              = nullptr;   // was graphicsPipeline
+	vk::raii::PipelineLayout      layout              = nullptr;
+	vk::raii::Pipeline            handle              = nullptr;
 
   private:
 	VulkanContext &context;

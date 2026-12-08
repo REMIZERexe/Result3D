@@ -1,6 +1,5 @@
 #include "graphics/Texture.h"
 
-// This must appear in exactly ONE .cpp file in the whole project.
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
@@ -20,7 +19,7 @@ void Texture::createTextureImage(const std::string &path)
 
 	if (!pixels)
 	{
-		throw std::runtime_error("failed to load texture image: " + path);
+		throw std::runtime_error("Result3D: Failed to load texture image: " + path);
 	}
 
 	vk::DeviceSize imageSize = static_cast<vk::DeviceSize>(texWidth) * texHeight * 4;
@@ -104,7 +103,7 @@ void Texture::transitionImageLayout(vk::raii::CommandBuffer &commandBuffer, cons
 	}
 	else
 	{
-		throw std::invalid_argument("unsupported layout transition!");
+		throw std::invalid_argument("Result3D: Unsupported layout transition!");
 	}
 	commandBuffer.pipelineBarrier(sourceStage, destinationStage, {}, {}, {}, barrier);
 }
@@ -125,7 +124,7 @@ void Texture::generateMipmaps(vk::raii::CommandBuffer &commandBuffer, vk::raii::
 	vk::FormatProperties formatProperties = context.physicalDevice.getFormatProperties(imageFormat);
 	if (!(formatProperties.optimalTilingFeatures & vk::FormatFeatureFlagBits::eSampledImageFilterLinear))
 	{
-		throw std::runtime_error("texture image format does not support linear blitting!");
+		throw std::runtime_error("Result3D Renderer: texture image format does not support linear blitting!");
 	}
 
 	vk::ImageMemoryBarrier barrier = {.srcAccessMask       = vk::AccessFlagBits::eTransferWrite,

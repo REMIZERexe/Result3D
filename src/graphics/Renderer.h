@@ -7,7 +7,7 @@
 #include "graphics/Texture.h"
 #include "graphics/Mesh.h"
 
-struct UniformBufferObject      // cut from the old file, paste here
+struct UniformBufferObject
 {
 	glm::mat4 model;
 	glm::mat4 view;
@@ -24,7 +24,6 @@ class Renderer
 	VulkanContext &context;
 	Window        &window;
 
-	// ORDER MATTERS: constructed top to bottom, destroyed bottom to top
 	Swapchain        swapchain;
 	GraphicsPipeline graphicsPipeline;
 	Texture          texture;

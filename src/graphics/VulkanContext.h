@@ -18,7 +18,6 @@ class VulkanContext
 	vk::raii::CommandPool            commandPool    = nullptr;
 	vk::SampleCountFlagBits 		 msaaSamples    = vk::SampleCountFlagBits::e1;
 
-	// helpers used by everything else
 	uint32_t findMemoryType(uint32_t typeFilter, vk::MemoryPropertyFlags properties);
 	vk::SampleCountFlagBits getMaxUsableSampleCount();
 	std::pair<vk::raii::Buffer, vk::raii::DeviceMemory> createBuffer(vk::DeviceSize size, vk::BufferUsageFlags usage, vk::MemoryPropertyFlags properties);

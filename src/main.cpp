@@ -4,7 +4,7 @@ int main()
 {
 	try
 	{
-		std::filesystem::current_path(PROJECT_SRC_DIR);   // must stay BEFORE Application app;
+		std::filesystem::current_path(PROJECT_SRC_DIR);
 		Application app;
 		app.run();
 	}

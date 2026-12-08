@@ -95,7 +95,7 @@ std::vector<char> GraphicsPipeline::readFile(const std::string &filename)
 	std::ifstream file(filename, std::ios::ate | std::ios::binary);
 	if (!file.is_open())
 	{
-		throw std::runtime_error("failed to open file!");
+		throw std::runtime_error("Result3D: Failed to open file: " + filename);
 	}
 	std::vector<char> buffer(file.tellg());
 	file.seekg(0, std::ios::beg);
