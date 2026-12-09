@@ -9,12 +9,15 @@ GraphicsPipeline::GraphicsPipeline(VulkanContext &ctx, vk::Format colorFormat, v
 
 void GraphicsPipeline::createDescriptorSetLayout()
 {
-	std::array<vk::DescriptorSetLayoutBinding, 2> bindings{
-	    {{.binding = 0, .descriptorType = vk::DescriptorType::eUniformBuffer, .descriptorCount = 1, .stageFlags = vk::ShaderStageFlagBits::eVertex},
-	     {.binding = 1, .descriptorType = vk::DescriptorType::eCombinedImageSampler, .descriptorCount = 1, .stageFlags = vk::ShaderStageFlagBits::eFragment}}};
+	// set 0: per-frame data
+	vk::DescriptorSetLayoutBinding uboBinding{.binding = 0, .descriptorType = vk::DescriptorType::eUniformBuffer, .descriptorCount = 1, .stageFlags = vk::ShaderStageFlagBits::eVertex};
+	vk::DescriptorSetLayoutCreateInfo frameInfo{.bindingCount = 1, .pBindings = &uboBinding};
+	descriptorSetLayout = vk::raii::DescriptorSetLayout(context.device, frameInfo);
 
-	vk::DescriptorSetLayoutCreateInfo layoutInfo{.bindingCount = static_cast<uint32_t>(bindings.size()), .pBindings = bindings.data()};
-	descriptorSetLayout = vk::raii::DescriptorSetLayout(context.device, layoutInfo);
+	// set 1: per-material data
+	vk::DescriptorSetLayoutBinding matBinding{.binding = 0, .descriptorType = vk::DescriptorType::eCombinedImageSampler, .descriptorCount = 1, .stageFlags = vk::ShaderStageFlagBits::eFragment};
+	vk::DescriptorSetLayoutCreateInfo matFrameInfo{.bindingCount = 1, .pBindings = &matBinding};
+	materialSetLayout = vk::raii::DescriptorSetLayout(context.device, matFrameInfo);
 }
 
 void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat, vk::Format depthFormat)
@@ -54,7 +57,9 @@ void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat, vk::Format
 	std::vector<vk::DynamicState>      dynamicStates = {vk::DynamicState::eViewport, vk::DynamicState::eScissor};
 	vk::PipelineDynamicStateCreateInfo dynamicState{.dynamicStateCount = static_cast<uint32_t>(dynamicStates.size()), .pDynamicStates = dynamicStates.data()};
 
-	vk::PipelineLayoutCreateInfo pipelineLayoutInfo{.setLayoutCount = 1, .pSetLayouts = &*descriptorSetLayout, .pushConstantRangeCount = 0};
+	vk::PushConstantRange        pushRange{.stageFlags = vk::ShaderStageFlagBits::eVertex, .offset = 0, .size = sizeof(glm::mat4)};
+	std::array<vk::DescriptorSetLayout, 2> setLayouts{*descriptorSetLayout, *materialSetLayout};
+	vk::PipelineLayoutCreateInfo pipelineLayoutInfo{.setLayoutCount = static_cast<uint32_t>(setLayouts.size()), .pSetLayouts = setLayouts.data(), .pushConstantRangeCount = 1, .pPushConstantRanges = &pushRange};
 	layout = vk::raii::PipelineLayout(context.device, pipelineLayoutInfo);
 
 	vk::PipelineDepthStencilStateCreateInfo depthStencil{

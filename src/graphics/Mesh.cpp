@@ -60,6 +60,19 @@ Mesh Mesh::createQuad(VulkanContext &context)
 	return Mesh(context, vertices, indices);
 }
 
+Mesh Mesh::createTriangle(VulkanContext &context)
+{
+	const std::vector<Vertex> vertices = {
+	    {{-0.5f, -0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
+	    {{0.5f, -0.5f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},
+	    {{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}},
+	};
+
+	const std::vector<uint32_t> indices = {0, 1, 2};
+
+	return Mesh(context, vertices, indices);
+}
+
 Mesh Mesh::loadModel(VulkanContext &context)
 {
 	tinyobj::attrib_t                attrib;

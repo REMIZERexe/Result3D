@@ -6,10 +6,11 @@
 #include "graphics/GraphicsPipeline.h"
 #include "graphics/Texture.h"
 #include "graphics/Mesh.h"
+#include "scene/Scene.h"
+#include "scene/Material.h"
 
 struct UniformBufferObject
 {
-	glm::mat4 model;
 	glm::mat4 view;
 	glm::mat4 proj;
 };
@@ -18,7 +19,8 @@ class Renderer
 {
   public:
 	Renderer(VulkanContext &ctx, Window &win);
-	void drawFrame();
+	void drawFrame(const Scene &scene);
+	void registerMaterial(Material &material);
 
   private:
 	VulkanContext &context;
@@ -26,8 +28,6 @@ class Renderer
 
 	Swapchain        swapchain;
 	GraphicsPipeline graphicsPipeline;
-	Texture          texture;
-	Mesh             mesh;
 
 	std::vector<vk::raii::Buffer>       uniformBuffers;
 	std::vector<vk::raii::DeviceMemory> uniformBuffersMemory;
@@ -35,6 +35,7 @@ class Renderer
 
 	vk::raii::DescriptorPool             descriptorPool = nullptr;
 	std::vector<vk::raii::DescriptorSet> descriptorSets;
+	std::vector<vk::raii::DescriptorSet> materialSets;
 	std::vector<vk::raii::CommandBuffer> commandBuffers;
 
 	std::vector<vk::raii::Semaphore> presentCompleteSemaphores;
@@ -48,7 +49,7 @@ class Renderer
 	void createCommandBuffers();
 	void createSyncObjects();
 	void updateUniformBuffer(uint32_t currentImage);
-	void recordCommandBuffer(uint32_t imageIndex);
+	void recordCommandBuffer(uint32_t imageIndex, const Scene &scene);
 	void transition_image_layout(vk::Image image, vk::ImageLayout old_layout, vk::ImageLayout new_layout,
 	                             vk::AccessFlags2 src_access_mask, vk::AccessFlags2 dst_access_mask,
 	                             vk::PipelineStageFlags2 src_stage_mask, vk::PipelineStageFlags2 dst_stage_mask, vk::ImageAspectFlags aspectMask);

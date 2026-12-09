@@ -178,7 +178,7 @@ void VulkanContext::createLogicalDevice()
 	}
 
 	vk::StructureChain<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan13Features, vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT> featureChain = {
-	    {.features = {.samplerAnisotropy = true}},
+	    {.features = {.sampleRateShading = true, .samplerAnisotropy = true}},
 	    {.synchronization2 = true, .dynamicRendering = true},
 	    {.extendedDynamicState = true}
 	};

@@ -1,12 +1,14 @@
 #include "graphics/Renderer.h"
+#include "scene/Transform.h"
+#include "scene/MeshRenderer.h"
+
+constexpr uint32_t MAX_MATERIALS = 16;
 
 Renderer::Renderer(VulkanContext &ctx, Window &win) :
     context(ctx),
     window(win),
     swapchain(ctx, win),
-    graphicsPipeline(ctx, swapchain.surfaceFormat.format, swapchain.depthFormat),
-    texture(ctx, "textures/cat.jpg"),
-    mesh(Mesh::loadModel(ctx))
+    graphicsPipeline(ctx, swapchain.surfaceFormat.format, swapchain.depthFormat)
 {
 	createUniformBuffers();
 	createDescriptorPool();
@@ -31,9 +33,9 @@ void Renderer::createUniformBuffers()
 void Renderer::createDescriptorPool()
 {
 	std::array<vk::DescriptorPoolSize, 2> poolSize{{{.type = vk::DescriptorType::eUniformBuffer, .descriptorCount = MAX_FRAMES_IN_FLIGHT},
-	                                                {.type = vk::DescriptorType::eCombinedImageSampler, .descriptorCount = MAX_FRAMES_IN_FLIGHT}}};
+	                                                {.type = vk::DescriptorType::eCombinedImageSampler, .descriptorCount = MAX_MATERIALS}}};
 	vk::DescriptorPoolCreateInfo          poolInfo{.flags         = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet,
-	                                               .maxSets       = MAX_FRAMES_IN_FLIGHT,
+	                                               .maxSets       = MAX_FRAMES_IN_FLIGHT + MAX_MATERIALS,
 	                                               .poolSizeCount = static_cast<uint32_t>(poolSize.size()),
 	                                               .pPoolSizes    = poolSize.data()};
 	descriptorPool = vk::raii::DescriptorPool(context.device, poolInfo);
@@ -53,21 +55,13 @@ void Renderer::createDescriptorSets()
 	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 	{
 		vk::DescriptorBufferInfo bufferInfo{.buffer = uniformBuffers[i], .offset = 0, .range = sizeof(UniformBufferObject)};
-		vk::DescriptorImageInfo  imageInfo{.sampler = texture.sampler, .imageView = texture.imageView, .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
-
-		std::array<vk::WriteDescriptorSet, 2> descriptorWrites{{{.dstSet          = descriptorSets[i],
-		                                                         .dstBinding      = 0,
-		                                                         .dstArrayElement = 0,
-		                                                         .descriptorCount = 1,
-		                                                         .descriptorType  = vk::DescriptorType::eUniformBuffer,
-		                                                         .pBufferInfo     = &bufferInfo},
-		                                                        {.dstSet          = descriptorSets[i],
-		                                                         .dstBinding      = 1,
-		                                                         .dstArrayElement = 0,
-		                                                         .descriptorCount = 1,
-		                                                         .descriptorType  = vk::DescriptorType::eCombinedImageSampler,
-		                                                         .pImageInfo      = &imageInfo}}};
-		context.device.updateDescriptorSets(descriptorWrites, {});
+		vk::WriteDescriptorSet   write{.dstSet          = descriptorSets[i],
+									.dstBinding      = 0,
+									.dstArrayElement = 0,
+									.descriptorCount = 1,
+									.descriptorType  = vk::DescriptorType::eUniformBuffer,
+									.pBufferInfo     = &bufferInfo};
+		context.device.updateDescriptorSets(write, {});
 	}
 }
 
@@ -96,13 +90,7 @@ void Renderer::createSyncObjects()
 
 void Renderer::updateUniformBuffer(uint32_t currentImage)
 {
-	static auto startTime = std::chrono::high_resolution_clock::now();
-
-	auto  currentTime = std::chrono::high_resolution_clock::now();
-	float time        = std::chrono::duration<float>(currentTime - startTime).count();
-
 	UniformBufferObject ubo{};
-	ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 	ubo.view  = glm::lookAt(glm::vec3(2.0f, 2.0f, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 	ubo.proj =
 	    glm::perspective(glm::radians(45.0f), static_cast<float>(swapchain.extent.width) / static_cast<float>(swapchain.extent.height), 0.1f, 10.0f);
@@ -110,7 +98,7 @@ void Renderer::updateUniformBuffer(uint32_t currentImage)
 	memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
 
-void Renderer::recordCommandBuffer(uint32_t imageIndex)
+void Renderer::recordCommandBuffer(uint32_t imageIndex, const Scene &scene)
 {
 	auto &commandBuffer = commandBuffers[frameIndex];
 	commandBuffer.begin({});
@@ -180,7 +168,20 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex)
 	commandBuffer.setViewport(0, vk::Viewport(0.0f, static_cast<float>(swapchain.extent.height), static_cast<float>(swapchain.extent.width), -static_cast<float>(swapchain.extent.height), 0.0f, 1.0f));
 	commandBuffer.setScissor(0, vk::Rect2D(vk::Offset2D(0, 0), swapchain.extent));
 	commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 0, *descriptorSets[frameIndex], nullptr);
-	mesh.draw(commandBuffer);
+	for (const auto &entity : scene.entities)
+	{
+		Transform    *transform    = entity->getComponent<Transform>();
+		MeshRenderer *meshRenderer = entity->getComponent<MeshRenderer>();
+		Material 	 *material 	   = entity->getComponent<Material>();
+		if (transform && meshRenderer && material)
+		{
+			glm::mat4 model = transform->matrix();
+			commandBuffer.pushConstants<glm::mat4>(*graphicsPipeline.layout, vk::ShaderStageFlagBits::eVertex, 0, model);
+			commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 1, material->descriptorSet, nullptr);
+			meshRenderer->mesh->draw(commandBuffer);
+		}
+	}
+
 	commandBuffer.endRendering();
 
 	transition_image_layout(
@@ -229,7 +230,7 @@ void Renderer::transition_image_layout(
 	commandBuffers[frameIndex].pipelineBarrier2(dependency_info);
 }
 
-void Renderer::drawFrame()
+void Renderer::drawFrame(const Scene &scene)
 {
 	auto fenceResult = context.device.waitForFences(*inFlightFences[frameIndex], vk::True, UINT64_MAX);
 	if (fenceResult != vk::Result::eSuccess)
@@ -255,7 +256,7 @@ void Renderer::drawFrame()
 	context.device.resetFences(*inFlightFences[frameIndex]);
 
 	commandBuffers[frameIndex].reset();
-	recordCommandBuffer(imageIndex);
+	recordCommandBuffer(imageIndex, scene);
 
 	vk::PipelineStageFlags waitDestinationStageMask(vk::PipelineStageFlagBits::eColorAttachmentOutput);
 	const vk::SubmitInfo   submitInfo{.waitSemaphoreCount   = 1,
@@ -284,4 +285,26 @@ void Renderer::drawFrame()
 		assert(result == vk::Result::eSuccess);
 	}
 	frameIndex = (frameIndex + 1) % MAX_FRAMES_IN_FLIGHT;
+}
+
+void Renderer::registerMaterial(Material &material)
+{
+	vk::DescriptorSetAllocateInfo allocInfo{.descriptorPool = descriptorPool, .descriptorSetCount = 1, .pSetLayouts = &*graphicsPipeline.materialSetLayout};
+	materialSets.emplace_back(std::move(context.device.allocateDescriptorSets(allocInfo).front()));
+	material.descriptorSet = *materialSets.back();
+
+	// YOUR TURN: write the texture into this set.
+	// It's the imageInfo + WriteDescriptorSet you just removed from
+	// createDescriptorSets, adapted: the image view and sampler come from
+	// *material.texture, and dstSet is material.descriptorSet.
+
+	vk::DescriptorImageInfo  imageInfo{.sampler = material.texture->sampler, .imageView = material.texture->imageView, .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
+
+	std::array<vk::WriteDescriptorSet, 1> descriptorWrites{{{.dstSet          = material.descriptorSet,
+	                                                         .dstBinding      = 0,
+	                                                         .dstArrayElement = 0,
+	                                                         .descriptorCount = 1,
+	                                                         .descriptorType  = vk::DescriptorType::eCombinedImageSampler,
+	                                                         .pImageInfo      = &imageInfo}}};
+	context.device.updateDescriptorSets(descriptorWrites, {});
 }

@@ -5,11 +5,15 @@ struct VSInput {
 };
 
 struct UniformBuffer {
-    float4x4 model;
     float4x4 view;
     float4x4 proj;
 };
-ConstantBuffer<UniformBuffer> ubo;
+[[vk::binding(0, 0)]] ConstantBuffer<UniformBuffer> ubo;
+
+struct PushData {
+    float4x4 model;
+};
+[[vk::push_constant]] ConstantBuffer<PushData> pushData;
 
 struct VSOutput
 {
@@ -21,13 +25,13 @@ struct VSOutput
 [shader("vertex")]
 VSOutput vertMain(VSInput input) {
     VSOutput output;
-    output.pos = mul(ubo.proj, mul(ubo.view, mul(ubo.model, float4(input.inPosition, 1.0))));
+    output.pos = mul(ubo.proj, mul(ubo.view, mul(pushData.model, float4(input.inPosition, 1.0))));
     output.fragColor = input.inColor;
     output.fragTexCoord = input.inTexCoord;
     return output;
 }
 
-Sampler2D texture;
+[[vk::binding(0, 1)]] Sampler2D texture;
 
 [shader("fragment")]
 float4 fragMain(VSOutput vertIn) : SV_TARGET {
