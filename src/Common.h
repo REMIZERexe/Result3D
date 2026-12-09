@@ -34,5 +34,3 @@ import vulkan_hpp;
 #include <glm/gtc/matrix_transform.hpp>
 
 constexpr int MAX_FRAMES_IN_FLIGHT = 2;
-
-const std::string  MODEL_PATH           = "models/viking_room.obj";

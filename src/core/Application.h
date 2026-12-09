@@ -4,7 +4,6 @@
 #include "graphics/VulkanContext.h"
 #include "graphics/Renderer.h"
 #include "scene/Scene.h"
-#include "graphics/Mesh.h"
 #include "graphics/ResourceManager.h"
 
 class Application
@@ -18,8 +17,6 @@ class Application
 	VulkanContext   context;
 	Renderer        renderer;
 	ResourceManager resources;
-	Mesh 		    quad;
-	Mesh 		    triangle;
 	Scene 		    scene;
 	void mainLoop();
 };
