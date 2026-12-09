@@ -5,7 +5,7 @@
 class Rotator : public Component
 {
   public:
-	Rotator(float radiansPerSecond) : speed(radiansPerSecond) {}
+	Rotator(float degreesPerSecond) : speed(degreesPerSecond) {}
 
 	void update(float dt) override
 	{

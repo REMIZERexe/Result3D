@@ -293,11 +293,6 @@ void Renderer::registerMaterial(Material &material)
 	materialSets.emplace_back(std::move(context.device.allocateDescriptorSets(allocInfo).front()));
 	material.descriptorSet = *materialSets.back();
 
-	// YOUR TURN: write the texture into this set.
-	// It's the imageInfo + WriteDescriptorSet you just removed from
-	// createDescriptorSets, adapted: the image view and sampler come from
-	// *material.texture, and dstSet is material.descriptorSet.
-
 	vk::DescriptorImageInfo  imageInfo{.sampler = material.texture->sampler, .imageView = material.texture->imageView, .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
 
 	std::array<vk::WriteDescriptorSet, 1> descriptorWrites{{{.dstSet          = material.descriptorSet,

@@ -5,7 +5,7 @@
 #include "graphics/Renderer.h"
 #include "scene/Scene.h"
 #include "graphics/Mesh.h"
-#include "graphics/Texture.h"
+#include "graphics/ResourceManager.h"
 
 class Application
 {
@@ -14,13 +14,12 @@ class Application
 	void run();
 
   private:
-	Window        window;
-	VulkanContext context;
-	Renderer      renderer;
-	Mesh 		  quad;
-	Mesh 		  triangle;
-	Texture 	  catTexture;
-	Texture 	  otherTexture;
-	Scene 		  scene;
+	Window          window;
+	VulkanContext   context;
+	Renderer        renderer;
+	ResourceManager resources;
+	Mesh 		    quad;
+	Mesh 		    triangle;
+	Scene 		    scene;
 	void mainLoop();
 };
