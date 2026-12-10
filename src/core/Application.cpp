@@ -12,20 +12,19 @@ Application::Application()
       resources(context)
 {
 	Entity &triangl = scene.createEntity();
-	triangl.addComponent<Transform>().position = {1.3f, 0.0f, 0.0f};
+	triangl.transform.position = {1.3f, 0.0f, 0.0f};
 	triangl.addComponent<Rotator>(90.0f);
 	triangl.addComponent<MeshRenderer>(resources.getMesh("triangle"));
 	renderer.registerMaterial(triangl.addComponent<Material>(resources.getTexture("textures/cat.jpg")));
 
 	Entity &plane = scene.createEntity();
-	plane.addComponent<Transform>().position = {-1.3f, 0.0f, 0.0f};
+	plane.transform.position = {-1.3f, 0.0f, 0.0f};
 	plane.addComponent<Rotator>(-90.0f);
 	plane.addComponent<MeshRenderer>(resources.getMesh("quad"));
 	renderer.registerMaterial(plane.addComponent<Material>(resources.getTexture("textures/cat2.png")));
 
 	Entity &room = scene.createEntity();
-	room.addComponent<Transform>().position = {0.0f, 0.0f, 0.0f};
-	room.getComponent<Transform>()->scale = {0.8f, 0.8f, 0.8f};
+	room.transform.scale = {0.8f, 0.8f, 0.8f};
 	room.addComponent<Rotator>(45.0f);
 	room.addComponent<MeshRenderer>(resources.getMesh("models/viking_room.obj"));
 	renderer.registerMaterial(room.addComponent<Material>(resources.getTexture("textures/viking_room.png")));

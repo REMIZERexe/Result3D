@@ -1,8 +1,7 @@
 #pragma once
 #include "Common.h"
-#include "scene/Component.h"
 
-class Transform : public Component
+class Transform
 {
   public:
 	glm::vec3 position{0.0f, 0.0f, 0.0f};

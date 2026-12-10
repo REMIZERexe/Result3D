@@ -9,11 +9,7 @@ class Rotator : public Component
 
 	void update(float dt) override
 	{
-		Transform *transform = owner->getComponent<Transform>();
-		if (transform)   // false if there's no Transform
-		{
-			transform->angle += glm::radians(speed) * dt;
-		}
+		owner->transform.angle += glm::radians(speed) * dt;
 	}
 
   private:

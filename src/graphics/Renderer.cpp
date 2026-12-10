@@ -91,9 +91,9 @@ void Renderer::createSyncObjects()
 void Renderer::updateUniformBuffer(uint32_t currentImage)
 {
 	UniformBufferObject ubo{};
-	ubo.view  = glm::lookAt(glm::vec3(2.0f, 2.0f, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+	ubo.view  = glm::lookAt(glm::vec3(0.0f, 2.0f, 1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 	ubo.proj =
-	    glm::perspective(glm::radians(45.0f), static_cast<float>(swapchain.extent.width) / static_cast<float>(swapchain.extent.height), 0.1f, 10.0f);
+	    glm::perspective(glm::radians(70.0f), static_cast<float>(swapchain.extent.width) / static_cast<float>(swapchain.extent.height), 0.1f, 10.0f);
 
 	memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
@@ -170,12 +170,11 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex, const Scene &scene)
 	commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 0, *descriptorSets[frameIndex], nullptr);
 	for (const auto &entity : scene.entities)
 	{
-		Transform    *transform    = entity->getComponent<Transform>();
 		MeshRenderer *meshRenderer = entity->getComponent<MeshRenderer>();
 		Material 	 *material 	   = entity->getComponent<Material>();
-		if (transform && meshRenderer && material)
+		if (meshRenderer && material)
 		{
-			glm::mat4 model = transform->matrix();
+			glm::mat4 model = entity->transform.matrix();
 			commandBuffer.pushConstants<glm::mat4>(*graphicsPipeline.layout, vk::ShaderStageFlagBits::eVertex, 0, model);
 			commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 1, material->descriptorSet, nullptr);
 			meshRenderer->mesh->draw(commandBuffer);
