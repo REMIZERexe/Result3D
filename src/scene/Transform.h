@@ -5,13 +5,20 @@ class Transform
 {
   public:
 	glm::vec3 position{0.0f, 0.0f, 0.0f};
-	float     angle = 0.0f;   // radians, around Z
+	glm::quat rotation{1.0f, 0.0f, 0.0f, 0.0f};
 	glm::vec3 scale{1.0f, 1.0f, 1.0f};
+
+	void rotate(const glm::vec3 &axis, float radians)
+	{
+		glm::quat delta = glm::angleAxis(radians, glm::normalize(axis)); // the small spin for this frame
+		rotation *= delta;                                               // add it to the current rotation
+		rotation  = glm::normalize(rotation);                            // clean up float drift
+	}
 
 	glm::mat4 matrix() const   // const = "this doesn't change the object"
 	{
 		glm::mat4 m = glm::translate(glm::mat4(1.0f), position);
-		m           = glm::rotate(m, angle, glm::vec3(0.0f, 0.0f, 1.0f));
+		m 		   *= glm::mat4_cast(rotation);
 		return glm::scale(m, scale);
 	}
 };

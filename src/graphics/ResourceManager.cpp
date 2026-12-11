@@ -4,6 +4,7 @@ ResourceManager::ResourceManager(VulkanContext &ctx) : context(ctx)
 {
 	meshes.emplace("triangle", std::make_unique<Mesh>(Mesh::createTriangle(context))).first;
 	meshes.emplace("quad", std::make_unique<Mesh>(Mesh::createQuad(context))).first;
+	meshes.emplace("cube", std::make_unique<Mesh>(Mesh::createCube(context))).first;
 }
 
 Texture &ResourceManager::getTexture(const std::string &path)

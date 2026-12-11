@@ -5,13 +5,15 @@
 class Rotator : public Component
 {
   public:
-	Rotator(float degreesPerSecond) : speed(degreesPerSecond) {}
+	Rotator(const glm::vec3 &rotationAxis, float degreesPerSecond)
+	    : axis(rotationAxis), speed(degreesPerSecond) {}
 
 	void update(float dt) override
 	{
-		owner->transform.angle += glm::radians(speed) * dt;
+		owner->transform.rotate(axis, glm::radians(speed) * dt);
 	}
 
   private:
-	float speed;
+	glm::vec3 axis;
+	float     speed;
 };

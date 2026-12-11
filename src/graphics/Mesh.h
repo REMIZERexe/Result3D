@@ -7,8 +7,9 @@ class Mesh
 {
   public:
 	Mesh(VulkanContext &context, const std::vector<Vertex> &vertices, const std::vector<uint32_t> &indices);
-	static Mesh createQuad(VulkanContext &context);
 	static Mesh createTriangle(VulkanContext &context);
+	static Mesh createQuad(VulkanContext &context);
+	static Mesh createCube(VulkanContext &context);
 	static Mesh loadModel(VulkanContext &context, const std::string &path);
 	void draw(vk::raii::CommandBuffer &commandBuffer) const;
 

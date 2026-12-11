@@ -27,6 +27,7 @@ class VulkanContext
 	vk::raii::CommandBuffer beginSingleTimeCommands();
 	void                    endSingleTimeCommands(vk::raii::CommandBuffer &&commandBuffer);
 	vk::Format findSupportedFormat(const std::vector<vk::Format> &candidates, vk::ImageTiling tiling, vk::FormatFeatureFlags features);
+	float normalize(float value);
 
   private:
 	std::vector<const char *> requiredDeviceExtension = {vk::KHRSwapchainExtensionName};

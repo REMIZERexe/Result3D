@@ -42,6 +42,19 @@ Mesh::Mesh(VulkanContext &context, const std::vector<Vertex> &vertices, const st
 	}
 }
 
+Mesh Mesh::createTriangle(VulkanContext &context)
+{
+	const std::vector<Vertex> vertices = {
+	    {{-0.5f, -0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
+	    {{0.5f, -0.5f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},
+	    {{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}},
+	};
+
+	const std::vector<uint32_t> indices = {0, 1, 2};
+
+	return Mesh(context, vertices, indices);
+}
+
 Mesh Mesh::createQuad(VulkanContext &context)
 {
 	const std::vector<Vertex> vertices = {
@@ -56,17 +69,62 @@ Mesh Mesh::createQuad(VulkanContext &context)
 	return Mesh(context, vertices, indices);
 }
 
-Mesh Mesh::createTriangle(VulkanContext &context)
+Mesh Mesh::createCube(VulkanContext &context)
 {
-	const std::vector<Vertex> vertices = {
-	    {{-0.5f, -0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
-	    {{0.5f, -0.5f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},
-	    {{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}},
-	};
+    const std::vector<Vertex> vertices = {
+        // Front (-Y)
+        {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
+        {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
+        {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
+        {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
 
-	const std::vector<uint32_t> indices = {0, 1, 2};
+        // Back (+Y)
+        {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
+        {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
+        {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
+        {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
 
-	return Mesh(context, vertices, indices);
+        // Left (-X)
+        {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
+        {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
+        {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
+        {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
+
+        // Right (+X)
+        {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
+        {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
+        {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
+        {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
+
+        // Top (+Z)
+        {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 1}},
+        {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 1}},
+        {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
+        {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
+
+        // Bottom (-Z)
+        {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
+        {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
+        {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 0}},
+        {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 0}}
+    };
+
+    const std::vector<uint32_t> indices = {
+        0, 1, 2, // Front
+        2, 3, 0,
+        4, 5, 6, // Back
+        6, 7, 4,
+        8, 9, 10, // Left
+        10, 11, 8,
+        12, 13, 14, // Right
+        14, 15, 12,
+        16, 17, 18, // Top
+        18, 19, 16,
+        20, 21, 22, // Bottom
+        22, 23, 20
+    };
+
+    return Mesh(context, vertices, indices);
 }
 
 Mesh Mesh::loadModel(VulkanContext &context, const std::string &path)
