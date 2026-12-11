@@ -173,7 +173,7 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex, const Scene &scene)
 		const Entity &entity = *entityPtr;
 		const MeshRenderer *meshRenderer = entity.getComponent<MeshRenderer>();
 		const Material 	 *material 	   = entity.getComponent<Material>();
-		if (meshRenderer && material)
+		if (meshRenderer && material && meshRenderer->mesh)
 		{
 			glm::mat4 model = entity.transform.matrix();
 			commandBuffer.pushConstants<glm::mat4>(*graphicsPipeline.layout, vk::ShaderStageFlagBits::eVertex, 0, model);

@@ -1,13 +1,22 @@
 #pragma once
 #include "scene/Entity.h"
+#include "scene/EntityRegistry.h"
 
 class Scene
 {
   public:
-	Entity &createEntity()
+	Scene(EntityRegistry& registry)
+        : entityRegistry(registry) {}
+
+	Entity &createEntity(const std::string& type)
 	{
-		entities.push_back(std::make_unique<Entity>());
-		return *entities.back();
+		auto entity = entityRegistry.create(type);
+
+        Entity& reference = *entity;
+
+        entities.push_back(std::move(entity));
+
+        return reference;
 	}
 
 	void update(float dt)
@@ -17,4 +26,7 @@ class Scene
 	}
 
 	std::vector<std::unique_ptr<Entity>> entities;
+
+  private:
+	EntityRegistry& entityRegistry;
 };

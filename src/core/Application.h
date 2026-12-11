@@ -17,6 +17,7 @@ class Application
 	VulkanContext   context;
 	Renderer        renderer;
 	ResourceManager resources;
+	EntityRegistry  entityRegistry;
 	Scene 		    scene;
 	void mainLoop();
 };
