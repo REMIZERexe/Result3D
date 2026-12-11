@@ -39,6 +39,18 @@ class Entity
 		return nullptr;
 	}
 
+	template <typename T>
+	const T *getComponent() const
+	{
+		static_assert(std::is_base_of_v<Component, T>, "T must be a Component");
+		for (auto &component : components)
+		{
+			if (T *found = dynamic_cast<T *>(component.get()))
+				return found;
+		}
+		return nullptr;
+	}
+
 	void update(float dt);
 
   private:

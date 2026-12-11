@@ -168,13 +168,14 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex, const Scene &scene)
 	commandBuffer.setViewport(0, vk::Viewport(0.0f, static_cast<float>(swapchain.extent.height), static_cast<float>(swapchain.extent.width), -static_cast<float>(swapchain.extent.height), 0.0f, 1.0f));
 	commandBuffer.setScissor(0, vk::Rect2D(vk::Offset2D(0, 0), swapchain.extent));
 	commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 0, *descriptorSets[frameIndex], nullptr);
-	for (const auto &entity : scene.entities)
+	for (const auto &entityPtr : scene.entities)
 	{
-		MeshRenderer *meshRenderer = entity->getComponent<MeshRenderer>();
-		Material 	 *material 	   = entity->getComponent<Material>();
+		const Entity &entity = *entityPtr;
+		const MeshRenderer *meshRenderer = entity.getComponent<MeshRenderer>();
+		const Material 	 *material 	   = entity.getComponent<Material>();
 		if (meshRenderer && material)
 		{
-			glm::mat4 model = entity->transform.matrix();
+			glm::mat4 model = entity.transform.matrix();
 			commandBuffer.pushConstants<glm::mat4>(*graphicsPipeline.layout, vk::ShaderStageFlagBits::eVertex, 0, model);
 			commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 1, material->descriptorSet, nullptr);
 			meshRenderer->mesh->draw(commandBuffer);

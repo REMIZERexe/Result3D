@@ -5,7 +5,7 @@
 class MeshRenderer : public Component
 {
   public:
-	MeshRenderer(Mesh &meshToDraw) : mesh(&meshToDraw) {}
+	explicit MeshRenderer(Mesh &meshToDraw) : mesh(&meshToDraw) {}
 
 	Mesh *mesh;   // borrowed, not owned
 };

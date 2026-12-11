@@ -1,12 +1,16 @@
 #pragma once
 
-class Entity;   // "Entity exists", details are elsewhere
+class Entity;
 
 class Component
 {
   public:
-	virtual ~Component() = default;      // proper cleanup of child classes
-	virtual void update(float dt) {}     // children may replace this
+	Component()                             = default;
+	virtual ~Component()                    = default;
+	Component(const Component &)            = delete;
+	Component &operator=(const Component &) = delete;
 
-	Entity *owner = nullptr;             // the entity I'm attached to
+	virtual void update(float dt) {}
+
+	Entity *owner = nullptr;
 };
