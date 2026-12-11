@@ -15,7 +15,7 @@ Window::Window(int width, int height, const char *title)
     int iconWidth, iconHeight, channels;
 
     unsigned char* pixels = stbi_load(
-        "resources/Result3D.jpg",
+        "../resources/Result3D.jpg",
         &iconWidth,
         &iconHeight,
         &channels,

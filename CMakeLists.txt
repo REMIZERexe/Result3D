@@ -41,7 +41,7 @@ file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cp
 add_executable(engine ${ENGINE_SOURCES})
 
 target_sources(engine PRIVATE
-    src/resources/app.rc
+    resources/app.rc
 )
 
 target_precompile_headers(engine PRIVATE ${CMAKE_SOURCE_DIR}/src/Common.h)
