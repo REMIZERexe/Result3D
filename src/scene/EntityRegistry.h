@@ -7,6 +7,7 @@
 #include "Common.h"
 #include "Entity.h"
 #include "MeshRenderer.h"
+#include "scene/Camera.h"
 
 class EntityRegistry
 {
@@ -40,6 +41,15 @@ class EntityRegistry
             auto entity = std::make_unique<Entity>();
 
             entity->addComponent<MeshRenderer>();
+
+            return entity;
+        });
+
+        registerType("camera", []()
+        {
+            auto entity = std::make_unique<Entity>();
+
+            entity->addComponent<Camera>();
 
             return entity;
         });

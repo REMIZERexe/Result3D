@@ -48,7 +48,7 @@ class Renderer
 	void createDescriptorSets();
 	void createCommandBuffers();
 	void createSyncObjects();
-	void updateUniformBuffer(uint32_t currentImage);
+	void updateUniformBuffer(uint32_t currentImage, const Scene &scene);
 	void recordCommandBuffer(uint32_t imageIndex, const Scene &scene);
 	void transition_image_layout(vk::Image image, vk::ImageLayout old_layout, vk::ImageLayout new_layout,
 	                             vk::AccessFlags2 src_access_mask, vk::AccessFlags2 dst_access_mask,

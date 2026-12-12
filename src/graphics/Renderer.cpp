@@ -1,6 +1,7 @@
 #include "graphics/Renderer.h"
 #include "scene/Transform.h"
 #include "scene/MeshRenderer.h"
+#include "scene/Camera.h"
 
 constexpr uint32_t MAX_MATERIALS = 16;
 
@@ -88,13 +89,16 @@ void Renderer::createSyncObjects()
 	}
 }
 
-void Renderer::updateUniformBuffer(uint32_t currentImage)
+void Renderer::updateUniformBuffer(uint32_t currentImage, const Scene &scene)
 {
-	UniformBufferObject ubo{};
-	ubo.view  = glm::lookAt(glm::vec3(0.0f, 2.0f, 1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-	ubo.proj =
-	    glm::perspective(glm::radians(70.0f), static_cast<float>(swapchain.extent.width) / static_cast<float>(swapchain.extent.height), 0.1f, 10.0f);
+	if (!scene.activeCamera)
+		throw std::runtime_error("Result3D Renderer: The scene has no active camera!");
 
+	float aspect = static_cast<float>(swapchain.extent.width) / static_cast<float>(swapchain.extent.height);
+
+	UniformBufferObject ubo{};
+	ubo.view = scene.activeCamera->viewMatrix();
+	ubo.proj = scene.activeCamera->projectionMatrix(aspect);
 	memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
 
@@ -251,7 +255,7 @@ void Renderer::drawFrame(const Scene &scene)
 		assert(result == vk::Result::eTimeout || result == vk::Result::eNotReady);
 		throw std::runtime_error("Result3D Renderer: Failed to acquire swap chain image!");
 	}
-	updateUniformBuffer(frameIndex);
+	updateUniformBuffer(frameIndex, scene);
 
 	context.device.resetFences(*inFlightFences[frameIndex]);
 

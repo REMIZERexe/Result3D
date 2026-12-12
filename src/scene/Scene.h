@@ -2,6 +2,8 @@
 #include "scene/Entity.h"
 #include "scene/EntityRegistry.h"
 
+class Camera;
+
 class Scene
 {
   public:
@@ -26,6 +28,8 @@ class Scene
 	}
 
 	std::vector<std::unique_ptr<Entity>> entities;
+
+	Camera *activeCamera = nullptr;   // borrowed, like MeshRenderer's mesh
 
   private:
 	EntityRegistry& entityRegistry;

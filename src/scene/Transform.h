@@ -21,4 +21,11 @@ class Transform
 		m 		   *= glm::mat4_cast(rotation);
 		return glm::scale(m, scale);
 	}
+
+	// Rotates so the object's local -Z axis points at target (the camera convention).
+	void lookAt(const glm::vec3 &target, const glm::vec3 &up = glm::vec3(0.0f, 0.0f, 1.0f))
+	{
+		glm::vec3 lookVec = target - position;
+		rotation = glm::quatLookAt(glm::normalize(lookVec), up);
+	}
 };
