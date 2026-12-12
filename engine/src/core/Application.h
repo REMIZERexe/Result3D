@@ -9,15 +9,21 @@
 class Application
 {
   public:
-	Application();
+	explicit Application(const char *title);
+	virtual ~Application() = default;
 	void run();
+	virtual void onStart();
+	virtual void onUpdate(float dt);
 
-  private:
 	Window          window;
 	VulkanContext   context;
+	
+  protected:
 	Renderer        renderer;
 	ResourceManager resources;
 	EntityRegistry  entityRegistry;
 	Scene 		    scene;
+
+  private:
 	void mainLoop();
 };
