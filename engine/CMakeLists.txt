@@ -2,6 +2,10 @@
 file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 add_library(engine STATIC ${ENGINE_SOURCES})
 
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
 # Compile Common.h once and reuse it, for faster builds
 target_precompile_headers(engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/Common.h)
 
