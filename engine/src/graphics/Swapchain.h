@@ -10,24 +10,24 @@ class Swapchain
 	Swapchain(VulkanContext &ctx, Window &win);
 	void recreate();
 
-	vk::raii::SwapchainKHR           handle = nullptr;
-	std::vector<vk::Image>           images;
-	vk::SurfaceFormatKHR             surfaceFormat;
-	vk::Extent2D                     extent;
+	vk::raii::SwapchainKHR handle = nullptr;
+	std::vector<vk::Image> images;
+	vk::SurfaceFormatKHR surfaceFormat;
+	vk::Extent2D extent;
 	std::vector<vk::raii::ImageView> imageViews;
 
-	vk::Format 			   depthFormat 		= vk::Format::eUndefined;
-	vk::raii::Image        depthImage       = nullptr;
+	vk::Format depthFormat					= vk::Format::eUndefined;
+	vk::raii::Image depthImage				= nullptr;
 	vk::raii::DeviceMemory depthImageMemory = nullptr;
-	vk::raii::ImageView    depthImageView   = nullptr;
+	vk::raii::ImageView depthImageView		= nullptr;
 
-	vk::raii::Image        colorImage       = nullptr;
+	vk::raii::Image colorImage				= nullptr;
 	vk::raii::DeviceMemory colorImageMemory = nullptr;
-	vk::raii::ImageView    colorImageView   = nullptr;
+	vk::raii::ImageView colorImageView		= nullptr;
 
   private:
 	VulkanContext &context;
-	Window        &window;
+	Window &window;
 
 	void create();
 	void createImageViews();
@@ -35,8 +35,8 @@ class Swapchain
 	void createDepthResources();
 	void createColorResources();
 
-	static uint32_t                chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &);
-	static vk::SurfaceFormatKHR    chooseSwapSurfaceFormat(const std::vector<vk::SurfaceFormatKHR> &);
-	static vk::PresentModeKHR      chooseSwapPresentMode(std::vector<vk::PresentModeKHR> const &);
-	vk::Extent2D                   chooseSwapExtent(vk::SurfaceCapabilitiesKHR const &);
+	static uint32_t chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &);
+	static vk::SurfaceFormatKHR chooseSwapSurfaceFormat(const std::vector<vk::SurfaceFormatKHR> &);
+	static vk::PresentModeKHR chooseSwapPresentMode(std::vector<vk::PresentModeKHR> const &);
+	vk::Extent2D chooseSwapExtent(vk::SurfaceCapabilitiesKHR const &);
 };

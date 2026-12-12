@@ -7,7 +7,10 @@ class MeshRenderer : public Component
   public:
 	MeshRenderer() = default;
 
-	explicit MeshRenderer(Mesh &meshToDraw) : mesh(&meshToDraw) {}
+	explicit MeshRenderer(Mesh &meshToDraw)
+		: mesh(&meshToDraw)
+	{
+	}
 
-	Mesh* mesh = nullptr;
+	Mesh *mesh = nullptr;
 };

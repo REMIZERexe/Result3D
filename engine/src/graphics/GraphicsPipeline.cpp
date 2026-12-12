@@ -1,7 +1,7 @@
 #include "graphics/GraphicsPipeline.h"
 
-GraphicsPipeline::GraphicsPipeline(VulkanContext &ctx, vk::Format colorFormat, vk::Format depthFormat) :
-    context(ctx)
+GraphicsPipeline::GraphicsPipeline(VulkanContext &ctx, vk::Format colorFormat, vk::Format depthFormat)
+	: context(ctx)
 {
 	createDescriptorSetLayout();
 	createGraphicsPipeline(colorFormat, depthFormat);
@@ -28,61 +28,56 @@ void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat, vk::Format
 	vk::PipelineShaderStageCreateInfo fragShaderStageInfo{.stage = vk::ShaderStageFlagBits::eFragment, .module = shaderModule, .pName = "fragMain"};
 	vk::PipelineShaderStageCreateInfo shaderStages[] = {vertShaderStageInfo, fragShaderStageInfo};
 
-	auto                                     bindingDescription    = Vertex::getBindingDescription();
-	auto                                     attributeDescriptions = Vertex::getAttributeDescriptions();
-	vk::PipelineVertexInputStateCreateInfo   vertexInputInfo{.vertexBindingDescriptionCount   = 1,
-	                                                         .pVertexBindingDescriptions      = &bindingDescription,
-	                                                         .vertexAttributeDescriptionCount = static_cast<uint32_t>(attributeDescriptions.size()),
-	                                                         .pVertexAttributeDescriptions    = attributeDescriptions.data()};
+	auto bindingDescription	   = Vertex::getBindingDescription();
+	auto attributeDescriptions = Vertex::getAttributeDescriptions();
+	vk::PipelineVertexInputStateCreateInfo vertexInputInfo{.vertexBindingDescriptionCount	= 1,
+														   .pVertexBindingDescriptions		= &bindingDescription,
+														   .vertexAttributeDescriptionCount = static_cast<uint32_t>(attributeDescriptions.size()),
+														   .pVertexAttributeDescriptions	= attributeDescriptions.data()};
 	vk::PipelineInputAssemblyStateCreateInfo inputAssembly{.topology = vk::PrimitiveTopology::eTriangleList};
-	vk::PipelineViewportStateCreateInfo      viewportState{.viewportCount = 1, .scissorCount = 1};
+	vk::PipelineViewportStateCreateInfo viewportState{.viewportCount = 1, .scissorCount = 1};
 
-	vk::PipelineRasterizationStateCreateInfo rasterizer{.depthClampEnable        = vk::False,
-	                                                    .rasterizerDiscardEnable = vk::False,
-	                                                    .polygonMode             = vk::PolygonMode::eFill,
-	                                                    .cullMode                = vk::CullModeFlagBits::eBack,
-	                                                    .frontFace               = vk::FrontFace::eCounterClockwise,
-	                                                    .depthBiasEnable         = vk::False,
-	                                                    .lineWidth               = 1.0f};
+	vk::PipelineRasterizationStateCreateInfo rasterizer{.depthClampEnable		 = vk::False,
+														.rasterizerDiscardEnable = vk::False,
+														.polygonMode			 = vk::PolygonMode::eFill,
+														.cullMode				 = vk::CullModeFlagBits::eBack,
+														.frontFace				 = vk::FrontFace::eCounterClockwise,
+														.depthBiasEnable		 = vk::False,
+														.lineWidth				 = 1.0f};
 
 	vk::PipelineMultisampleStateCreateInfo multisampling{.rasterizationSamples = context.msaaSamples, .sampleShadingEnable = vk::True, .minSampleShading = 0.2f};
 
 	vk::PipelineColorBlendAttachmentState colorBlendAttachment{
-	    .blendEnable    = vk::False,
-	    .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG | vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA};
+		.blendEnable = vk::False, .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG | vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA};
 
-	vk::PipelineColorBlendStateCreateInfo colorBlending{
-	    .logicOpEnable = vk::False, .logicOp = vk::LogicOp::eCopy, .attachmentCount = 1, .pAttachments = &colorBlendAttachment};
+	vk::PipelineColorBlendStateCreateInfo colorBlending{.logicOpEnable = vk::False, .logicOp = vk::LogicOp::eCopy, .attachmentCount = 1, .pAttachments = &colorBlendAttachment};
 
-	std::vector<vk::DynamicState>      dynamicStates = {vk::DynamicState::eViewport, vk::DynamicState::eScissor};
+	std::vector<vk::DynamicState> dynamicStates = {vk::DynamicState::eViewport, vk::DynamicState::eScissor};
 	vk::PipelineDynamicStateCreateInfo dynamicState{.dynamicStateCount = static_cast<uint32_t>(dynamicStates.size()), .pDynamicStates = dynamicStates.data()};
 
-	vk::PushConstantRange        pushRange{.stageFlags = vk::ShaderStageFlagBits::eVertex, .offset = 0, .size = sizeof(glm::mat4)};
+	vk::PushConstantRange pushRange{.stageFlags = vk::ShaderStageFlagBits::eVertex, .offset = 0, .size = sizeof(glm::mat4)};
 	std::array<vk::DescriptorSetLayout, 2> setLayouts{*descriptorSetLayout, *materialSetLayout};
-	vk::PipelineLayoutCreateInfo pipelineLayoutInfo{.setLayoutCount = static_cast<uint32_t>(setLayouts.size()), .pSetLayouts = setLayouts.data(), .pushConstantRangeCount = 1, .pPushConstantRanges = &pushRange};
+	vk::PipelineLayoutCreateInfo pipelineLayoutInfo{
+		.setLayoutCount = static_cast<uint32_t>(setLayouts.size()), .pSetLayouts = setLayouts.data(), .pushConstantRangeCount = 1, .pPushConstantRanges = &pushRange};
 	layout = vk::raii::PipelineLayout(context.device, pipelineLayoutInfo);
 
 	vk::PipelineDepthStencilStateCreateInfo depthStencil{
-		.depthTestEnable       = vk::True,
-		.depthWriteEnable      = vk::True,
-		.depthCompareOp        = vk::CompareOp::eLess,
-		.depthBoundsTestEnable = vk::False,
-		.stencilTestEnable     = vk::False};
+		.depthTestEnable = vk::True, .depthWriteEnable = vk::True, .depthCompareOp = vk::CompareOp::eLess, .depthBoundsTestEnable = vk::False, .stencilTestEnable = vk::False};
 
 	vk::StructureChain<vk::GraphicsPipelineCreateInfo, vk::PipelineRenderingCreateInfo> pipelineCreateInfoChain = {
-	    {.stageCount          = 2,
-	     .pStages             = shaderStages,
-	     .pVertexInputState   = &vertexInputInfo,
-	     .pInputAssemblyState = &inputAssembly,
-	     .pViewportState      = &viewportState,
-	     .pRasterizationState = &rasterizer,
-	     .pMultisampleState   = &multisampling,
+		{.stageCount		  = 2,
+		 .pStages			  = shaderStages,
+		 .pVertexInputState	  = &vertexInputInfo,
+		 .pInputAssemblyState = &inputAssembly,
+		 .pViewportState	  = &viewportState,
+		 .pRasterizationState = &rasterizer,
+		 .pMultisampleState	  = &multisampling,
 		 .pDepthStencilState  = &depthStencil,
-	     .pColorBlendState    = &colorBlending,
-	     .pDynamicState       = &dynamicState,
-	     .layout              = layout,
-	     .renderPass          = nullptr},
-	    {.colorAttachmentCount = 1, .pColorAttachmentFormats = &colorFormat, .depthAttachmentFormat = depthFormat}};
+		 .pColorBlendState	  = &colorBlending,
+		 .pDynamicState		  = &dynamicState,
+		 .layout			  = layout,
+		 .renderPass		  = nullptr},
+		{.colorAttachmentCount = 1, .pColorAttachmentFormats = &colorFormat, .depthAttachmentFormat = depthFormat}};
 
 	handle = vk::raii::Pipeline(context.device, nullptr, pipelineCreateInfoChain.get<vk::GraphicsPipelineCreateInfo>());
 }
@@ -90,7 +85,7 @@ void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat, vk::Format
 vk::raii::ShaderModule GraphicsPipeline::createShaderModule(const std::vector<char> &code) const
 {
 	vk::ShaderModuleCreateInfo createInfo{.codeSize = code.size(), .pCode = reinterpret_cast<const uint32_t *>(code.data())};
-	vk::raii::ShaderModule     shaderModule{context.device, createInfo};
+	vk::raii::ShaderModule shaderModule{context.device, createInfo};
 
 	return shaderModule;
 }

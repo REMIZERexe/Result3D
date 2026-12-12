@@ -4,7 +4,10 @@
 class SandboxApplication : public Application
 {
   public:
-    SandboxApplication() : Application("Demo") {}
+	SandboxApplication()
+		: Application("Demo")
+	{
+	}
 
-    virtual void onStart() override;
+	virtual void onStart() override;
 };

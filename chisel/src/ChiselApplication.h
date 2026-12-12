@@ -4,5 +4,8 @@
 class ChiselApplication : public Application
 {
   public:
-    ChiselApplication() : Application("CHISEL") {}
+	ChiselApplication()
+		: Application("CHISEL")
+	{
+	}
 };

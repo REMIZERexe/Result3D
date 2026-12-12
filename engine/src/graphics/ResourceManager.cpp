@@ -1,6 +1,7 @@
 #include "graphics/ResourceManager.h"
 
-ResourceManager::ResourceManager(VulkanContext &ctx) : context(ctx)
+ResourceManager::ResourceManager(VulkanContext &ctx)
+	: context(ctx)
 {
 	meshes.emplace("triangle", std::make_unique<Mesh>(Mesh::createTriangle(context))).first;
 	meshes.emplace("quad", std::make_unique<Mesh>(Mesh::createQuad(context))).first;
@@ -12,10 +13,10 @@ Texture &ResourceManager::getTexture(const std::string &path)
 	auto it = textures.find(path);
 	if (it == textures.end())
 	{
-        it = textures.emplace(path, std::make_unique<Texture>(context, path)).first;
+		it = textures.emplace(path, std::make_unique<Texture>(context, path)).first;
 	}
 
-    return *it->second;
+	return *it->second;
 }
 
 Mesh &ResourceManager::getMesh(const std::string &path)
@@ -23,8 +24,8 @@ Mesh &ResourceManager::getMesh(const std::string &path)
 	auto it = meshes.find(path);
 	if (it == meshes.end())
 	{
-        it = meshes.emplace(path, std::make_unique<Mesh>(Mesh::loadModel(context, path))).first;
+		it = meshes.emplace(path, std::make_unique<Mesh>(Mesh::loadModel(context, path))).first;
 	}
 
-    return *it->second;
+	return *it->second;
 }

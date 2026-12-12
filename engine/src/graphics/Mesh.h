@@ -1,7 +1,7 @@
 #pragma once
 #include "Common.h"
-#include "graphics/VulkanContext.h"
 #include "graphics/Vertex.h"
+#include "graphics/VulkanContext.h"
 
 class Mesh
 {
@@ -14,11 +14,11 @@ class Mesh
 	void draw(vk::raii::CommandBuffer &commandBuffer) const;
 
   private:
-	std::vector<Vertex>    vertices;
-	std::vector<uint32_t>  indices;
-	vk::raii::Buffer       vertexBuffer       = nullptr;
+	std::vector<Vertex> vertices;
+	std::vector<uint32_t> indices;
+	vk::raii::Buffer vertexBuffer			  = nullptr;
 	vk::raii::DeviceMemory vertexBufferMemory = nullptr;
-	vk::raii::Buffer       indexBuffer        = nullptr;
+	vk::raii::Buffer indexBuffer			  = nullptr;
 	vk::raii::DeviceMemory indexBufferMemory  = nullptr;
-	uint32_t               indexCount         = 0;
+	uint32_t indexCount						  = 0;
 };

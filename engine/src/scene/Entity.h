@@ -3,6 +3,7 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+
 #include "Common.h"
 #include "scene/Component.h"
 #include "scene/Transform.h"
@@ -10,43 +11,47 @@
 class Entity
 {
   public:
-	Entity() = default;
-	Entity(const Entity &)            = delete;
+	Entity()						  = default;
+	Entity(const Entity &)			  = delete;
 	Entity &operator=(const Entity &) = delete;
 
 	Transform transform;
 
-	template <typename T, typename... Args>
+	template<typename T, typename... Args>
 	T &addComponent(Args &&...args)
 	{
 		static_assert(std::is_base_of_v<Component, T>, "T must be a Component");
-		auto component = std::make_unique<T>(std::forward<Args>(args)...);
+		auto component	 = std::make_unique<T>(std::forward<Args>(args)...);
 		component->owner = this;
-		T &reference = *component;
+		T &reference	 = *component;
 		components.push_back(std::move(component));
 		return reference;
 	}
 
-	template <typename T>
+	template<typename T>
 	T *getComponent()
 	{
 		static_assert(std::is_base_of_v<Component, T>, "T must be a Component");
 		for (auto &component : components)
 		{
 			if (T *found = dynamic_cast<T *>(component.get()))
+			{
 				return found;
+			}
 		}
 		return nullptr;
 	}
 
-	template <typename T>
+	template<typename T>
 	const T *getComponent() const
 	{
 		static_assert(std::is_base_of_v<Component, T>, "T must be a Component");
 		for (auto &component : components)
 		{
 			if (T *found = dynamic_cast<T *>(component.get()))
+			{
 				return found;
+			}
 		}
 		return nullptr;
 	}

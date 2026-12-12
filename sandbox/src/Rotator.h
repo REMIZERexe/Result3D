@@ -6,7 +6,10 @@ class Rotator : public Component
 {
   public:
 	Rotator(const glm::vec3 &rotationAxis, float degreesPerSecond)
-	    : axis(rotationAxis), speed(degreesPerSecond) {}
+		: axis(rotationAxis)
+		, speed(degreesPerSecond)
+	{
+	}
 
 	void update(float dt) override
 	{
@@ -15,5 +18,5 @@ class Rotator : public Component
 
   private:
 	glm::vec3 axis;
-	float     speed;
+	float speed;
 };

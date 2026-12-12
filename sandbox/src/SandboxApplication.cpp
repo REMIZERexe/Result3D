@@ -1,12 +1,13 @@
 #include "SandboxApplication.h"
+
 #include "Rotator.h"
-#include "scene/MeshRenderer.h"
-#include "scene/Material.h"
 #include "scene/Camera.h"
+#include "scene/Material.h"
+#include "scene/MeshRenderer.h"
 
 void SandboxApplication::onStart()
 {
-    Entity &camera = scene.createEntity("camera");
+	Entity &camera = scene.createEntity("camera");
 	camera.transform.position = {0.0f, 2.0f, 1.0f};
 	camera.transform.lookAt({0.0f, 0.0f, 0.0f});
 	scene.activeCamera = camera.getComponent<Camera>();

@@ -1,10 +1,11 @@
 #pragma once
-#include <unordered_map>
 #include <memory>
+#include <unordered_map>
+
 #include "Common.h"
+#include "graphics/Mesh.h"
 #include "graphics/Texture.h"
 #include "graphics/VulkanContext.h"
-#include "graphics/Mesh.h"
 
 class ResourceManager
 {
