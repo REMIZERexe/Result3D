@@ -1,11 +1,10 @@
-#include "core/Application.h"
+#include "SandboxApplication.h"
 
-int main()
+int main(int argc, char *argv[])
 {
 	try
 	{
-		std::filesystem::current_path(PROJECT_SRC_DIR);
-		Application app;
+		SandboxApplication app;
 		app.run();
 	}
 	catch (const std::exception &e)

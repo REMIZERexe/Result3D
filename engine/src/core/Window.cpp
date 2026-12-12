@@ -15,7 +15,7 @@ Window::Window(int width, int height, const char *title)
     int iconWidth, iconHeight, channels;
 
     unsigned char* pixels = stbi_load(
-        "../resources/Result3D.jpg",
+        "resources/Result3D.jpg",
         &iconWidth,
         &iconHeight,
         &channels,
@@ -27,8 +27,11 @@ Window::Window(int width, int height, const char *title)
     image.height = iconHeight;
     image.pixels = pixels;
 
-    glfwSetWindowIcon(window, 1, &image);
-
+    if (pixels)
+    {
+        glfwSetWindowIcon(window, 1, &image);
+    }
+        
     stbi_image_free(pixels);
 
     glfwSetWindowUserPointer(window, this);
