@@ -1,8 +1,7 @@
 #pragma once
 #include "scene/Entity.h"
 #include "scene/EntityRegistry.h"
-
-class Camera;
+#include "scene/Camera.h"
 
 class Scene
 {
@@ -18,7 +17,7 @@ class Scene
 
 		Entity &reference = *entity;
 
-		entities.push_back(std::move(entity));
+		pendingEntities.push_back(std::move(entity));
 
 		return reference;
 	}
@@ -29,6 +28,8 @@ class Scene
 		{
 			entity->update(dt);
 		}
+
+		applyPendingChanges();
 	}
 
 	std::vector<std::unique_ptr<Entity>> entities;
@@ -37,4 +38,21 @@ class Scene
 
   private:
 	EntityRegistry &entityRegistry;
+	std::vector<std::unique_ptr<Entity>> pendingEntities;
+
+	void applyPendingChanges()
+	{
+		for (std::unique_ptr<Entity> &entity : pendingEntities)
+		{
+			entities.push_back(std::move(entity));
+		}
+		pendingEntities.clear();
+
+		if (activeCamera && activeCamera->owner->isPendingDestroy())
+		{
+			activeCamera = nullptr;
+		}
+
+		std::erase_if(entities, [](const std::unique_ptr<Entity> &entity) { return entity->isPendingDestroy(); });
+	}
 };

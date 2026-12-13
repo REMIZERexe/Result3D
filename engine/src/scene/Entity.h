@@ -58,6 +58,16 @@ class Entity
 
 	void update(float dt);
 
+	void destroy()
+	{
+		shouldDestroy = true;
+	}
+	bool isPendingDestroy() const
+	{
+		return shouldDestroy;
+	}
+
   private:
 	std::vector<std::unique_ptr<Component>> components;
+	bool shouldDestroy = false;
 };
