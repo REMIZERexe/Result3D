@@ -11,5 +11,4 @@ class Material : public Component
 	}
 
 	Texture *texture; // borrowed, like MeshRenderer's mesh
-	vk::DescriptorSet descriptorSet = nullptr; // filled in by the Renderer
 };

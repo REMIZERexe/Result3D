@@ -3,6 +3,7 @@ project(Result3D LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS ON)
 
 # Vulkan comes from the SDK you installed (found via VULKAN_SDK)
 find_package(Vulkan REQUIRED)
@@ -39,12 +40,18 @@ FetchContent_MakeAvailable(glfw glm stb tinyobjloader)
 
 add_subdirectory(engine)
 function(result3d_deploy target)
+    set(engine_resources "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/resources")
+    set(game_resources "${CMAKE_CURRENT_SOURCE_DIR}/resources")          # next to the CALLER
+    file(MAKE_DIRECTORY "${game_resources}")
     add_custom_target(${target}_files ALL
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/resources" "$<TARGET_FILE_DIR:${target}>/resources"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${engine_resources}" "$<TARGET_FILE_DIR:${target}>/resources"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${game_resources}" "$<TARGET_FILE_DIR:${target}>/resources"
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/shaders" "$<TARGET_FILE_DIR:${target}>/shaders"
         VERBATIM)
     add_dependencies(${target}_files shaders)
     add_dependencies(${target} ${target}_files)
 endfunction()
-add_subdirectory(sandbox)
-add_subdirectory(chisel)
+if(PROJECT_IS_TOP_LEVEL)
+    add_subdirectory(sandbox)
+    add_subdirectory(chisel)
+endif()

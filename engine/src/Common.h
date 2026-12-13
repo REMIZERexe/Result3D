@@ -33,4 +33,5 @@ import vulkan_hpp;
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-constexpr int MAX_FRAMES_IN_FLIGHT = 2;
+constexpr int MAX_FRAMES_IN_FLIGHT	  = 2;
+constexpr char MISSING_TEXTURE_PATH[] = "resources/textures/missing.png";

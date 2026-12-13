@@ -1,5 +1,7 @@
 #include "graphics/GraphicsPipeline.h"
 
+#include "core/Paths.h"
+
 GraphicsPipeline::GraphicsPipeline(VulkanContext &ctx, vk::Format colorFormat, vk::Format depthFormat)
 	: context(ctx)
 {
@@ -22,7 +24,7 @@ void GraphicsPipeline::createDescriptorSetLayout()
 
 void GraphicsPipeline::createGraphicsPipeline(vk::Format colorFormat, vk::Format depthFormat)
 {
-	vk::raii::ShaderModule shaderModule = createShaderModule(readFile("shaders/slang.spv"));
+	vk::raii::ShaderModule shaderModule = createShaderModule(readFile(assetPath("shaders/slang.spv")));
 
 	vk::PipelineShaderStageCreateInfo vertShaderStageInfo{.stage = vk::ShaderStageFlagBits::eVertex, .module = shaderModule, .pName = "vertMain"};
 	vk::PipelineShaderStageCreateInfo fragShaderStageInfo{.stage = vk::ShaderStageFlagBits::eFragment, .module = shaderModule, .pName = "fragMain"};

@@ -4,7 +4,7 @@
 #include "scene/MeshRenderer.h"
 #include "scene/Transform.h"
 
-constexpr uint32_t MAX_MATERIALS = 16;
+constexpr uint32_t MAX_TEXTURES = 256;
 
 Renderer::Renderer(VulkanContext &ctx, Window &win)
 	: context(ctx)
@@ -34,9 +34,9 @@ void Renderer::createUniformBuffers()
 void Renderer::createDescriptorPool()
 {
 	std::array<vk::DescriptorPoolSize, 2> poolSize{
-		{{.type = vk::DescriptorType::eUniformBuffer, .descriptorCount = MAX_FRAMES_IN_FLIGHT}, {.type = vk::DescriptorType::eCombinedImageSampler, .descriptorCount = MAX_MATERIALS}}};
+		{{.type = vk::DescriptorType::eUniformBuffer, .descriptorCount = MAX_FRAMES_IN_FLIGHT}, {.type = vk::DescriptorType::eCombinedImageSampler, .descriptorCount = MAX_TEXTURES}}};
 	vk::DescriptorPoolCreateInfo poolInfo{.flags		 = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet,
-										  .maxSets		 = MAX_FRAMES_IN_FLIGHT + MAX_MATERIALS,
+										  .maxSets		 = MAX_FRAMES_IN_FLIGHT + MAX_TEXTURES,
 										  .poolSizeCount = static_cast<uint32_t>(poolSize.size()),
 										  .pPoolSizes	 = poolSize.data()};
 	descriptorPool = vk::raii::DescriptorPool(context.device, poolInfo);
@@ -149,7 +149,7 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex, const Scene &scene)
 		{
 			glm::mat4 model = entity.transform.matrix();
 			commandBuffer.pushConstants<glm::mat4>(*graphicsPipeline.layout, vk::ShaderStageFlagBits::eVertex, 0, model);
-			commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 1, material->descriptorSet, nullptr);
+			commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 1, getTextureSet(*material->texture), nullptr);
 			meshRenderer->mesh->draw(commandBuffer);
 		}
 	}
@@ -232,15 +232,21 @@ void Renderer::drawFrame(const Scene &scene)
 	frameIndex = (frameIndex + 1) % MAX_FRAMES_IN_FLIGHT;
 }
 
-void Renderer::registerMaterial(Material &material)
+vk::DescriptorSet Renderer::getTextureSet(const Texture &texture)
 {
-	vk::DescriptorSetAllocateInfo allocInfo{.descriptorPool = descriptorPool, .descriptorSetCount = 1, .pSetLayouts = &*graphicsPipeline.materialSetLayout};
-	materialSets.emplace_back(std::move(context.device.allocateDescriptorSets(allocInfo).front()));
-	material.descriptorSet = *materialSets.back();
+	auto it = textureSets.find(&texture);
 
-	vk::DescriptorImageInfo imageInfo{.sampler = material.texture->sampler, .imageView = material.texture->imageView, .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
+	if (it == textureSets.end())
+	{
+		vk::DescriptorSetAllocateInfo allocInfo{.descriptorPool = descriptorPool, .descriptorSetCount = 1, .pSetLayouts = &*graphicsPipeline.materialSetLayout};
+		it = textureSets.emplace(&texture, std::move(context.device.allocateDescriptorSets(allocInfo).front())).first;
 
-	std::array<vk::WriteDescriptorSet, 1> descriptorWrites{
-		{{.dstSet = material.descriptorSet, .dstBinding = 0, .dstArrayElement = 0, .descriptorCount = 1, .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &imageInfo}}};
-	context.device.updateDescriptorSets(descriptorWrites, {});
+		vk::DescriptorImageInfo imageInfo{.sampler = texture.sampler, .imageView = texture.imageView, .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
+
+		std::array<vk::WriteDescriptorSet, 1> descriptorWrites{
+			{{.dstSet = *it->second, .dstBinding = 0, .dstArrayElement = 0, .descriptorCount = 1, .descriptorType = vk::DescriptorType::eCombinedImageSampler, .pImageInfo = &imageInfo}}};
+		context.device.updateDescriptorSets(descriptorWrites, {});
+	}
+
+	return *it->second;
 }

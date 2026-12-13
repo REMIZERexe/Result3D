@@ -5,9 +5,9 @@
 class Camera : public Component
 {
   public:
-	float fov		= 70.0f; // degrees, vertical
+	float fov		= 100.0f; // degrees, vertical
 	float nearPlane = 0.1f;
-	float farPlane	= 10.0f;
+	float farPlane	= 1000.0f;
 
 	glm::mat4 viewMatrix() const
 	{

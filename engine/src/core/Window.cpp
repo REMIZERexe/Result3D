@@ -2,40 +2,38 @@
 
 #include <stb_image.h>
 
+#include "core/Paths.h"
+
 Window::Window(int width, int height, const char *title)
 {
-    glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+	glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
-    window = glfwCreateWindow(width, height, title, nullptr, nullptr);
+	window = glfwCreateWindow(width, height, title, nullptr, nullptr);
 
-    if (!window)
-        throw std::runtime_error("GLFW: Failed to create a window!");
+	if (!window)
+	{
+		throw std::runtime_error("GLFW: Failed to create a window!");
+	}
 
-    int iconWidth, iconHeight, channels;
+	int iconWidth, iconHeight, channels;
 
-    unsigned char* pixels = stbi_load(
-        "resources/Result3D.jpg",
-        &iconWidth,
-        &iconHeight,
-        &channels,
-        STBI_rgb_alpha
-    );
+	unsigned char *pixels = stbi_load(assetPath("resources/Result3D.jpg").c_str(), &iconWidth, &iconHeight, &channels, STBI_rgb_alpha);
 
-    GLFWimage image{};
-    image.width = iconWidth;
-    image.height = iconHeight;
-    image.pixels = pixels;
+	GLFWimage image{};
+	image.width	 = iconWidth;
+	image.height = iconHeight;
+	image.pixels = pixels;
 
-    if (pixels)
-    {
-        glfwSetWindowIcon(window, 1, &image);
-    }
-        
-    stbi_image_free(pixels);
+	if (pixels)
+	{
+		glfwSetWindowIcon(window, 1, &image);
+	}
 
-    glfwSetWindowUserPointer(window, this);
-    glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
+	stbi_image_free(pixels);
+
+	glfwSetWindowUserPointer(window, this);
+	glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
 }
 
 Window::~Window()
@@ -65,6 +63,6 @@ void Window::getFramebufferSize(int &width, int &height) const
 
 void Window::framebufferResizeCallback(GLFWwindow *window, int width, int height)
 {
-	auto self                = reinterpret_cast<Window *>(glfwGetWindowUserPointer(window));
+	auto self				 = reinterpret_cast<Window *>(glfwGetWindowUserPointer(window));
 	self->framebufferResized = true;
 }

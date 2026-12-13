@@ -13,14 +13,31 @@ Texture::Texture(VulkanContext &ctx, const std::string &path)
 
 void Texture::createTextureImage(const std::string &path)
 {
-	int texWidth, texHeight, texChannels;
+	int texWidth	= 0;
+	int texHeight	= 0;
+	int texChannels = 0;
+
 	stbi_uc *pixels = stbi_load(path.c_str(), &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
-	mipLevels		= static_cast<uint32_t>(std::floor(std::log2(std::max(texWidth, texHeight)))) + 1;
 
 	if (!pixels)
 	{
-		throw std::runtime_error("Result3D: Failed to load texture image: " + path);
+		std::cerr << "Result3D: Failed to load texture: " << path << "\nReason: " << stbi_failure_reason() << std::endl;
+
+		pixels = stbi_load(MISSING_TEXTURE_PATH, &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
 	}
+
+	if (!pixels)
+	{
+		throw std::runtime_error("Result3D: Failed to load both the requested texture and the missing texture!");
+	}
+
+	if (texWidth <= 0 || texHeight <= 0)
+	{
+		stbi_image_free(pixels);
+		throw std::runtime_error("Result3D: Invalid texture dimensions!");
+	}
+
+	mipLevels = static_cast<uint32_t>(std::floor(std::log2(std::max(texWidth, texHeight)))) + 1;
 
 	vk::DeviceSize imageSize = static_cast<vk::DeviceSize>(texWidth) * texHeight * 4;
 
