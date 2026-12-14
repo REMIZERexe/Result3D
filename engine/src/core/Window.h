@@ -18,6 +18,11 @@ class Window
 
 	bool framebufferResized = false;
 
+	GLFWwindow *getWindow(GLFWwindow *window)
+	{
+		return window;
+	}
+
   private:
 	GlfwGuard   glfwGuard;
 	GLFWwindow *window = nullptr;

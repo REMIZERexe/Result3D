@@ -9,6 +9,7 @@ set(CMAKE_SUPPRESS_DEVELOPER_WARNINGS ON)
 find_package(Vulkan REQUIRED)
 
 # GLFW and GLM are downloaded automatically into build/_deps
+# We import Jolt (physics) in the same manner when we get there
 include(FetchContent)
 
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)

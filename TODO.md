@@ -1,7 +1,7 @@
 ### Engine
 - [ ] FPS limitation and making all updates independent from FPS
 - [ ] Input handling
-- [ ] Camera controller for the sandbox
+- [ X ] Camera controller for the sandbox
 - [ ] Lighting
 - [ ] GPU instancing: The renderer separates all the geometry to draw into draw calls, no more one draw call per mesh (expensive asf)
 - [ ] Frustum culling and occlusion culling

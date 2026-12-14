@@ -1,6 +1,6 @@
 # Find all the engine's .cpp files and build them into a library
 file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-add_library(engine STATIC ${ENGINE_SOURCES})
+add_library(engine STATIC ${ENGINE_SOURCES} "src/scene/Camera.cpp")
 
 target_compile_features(engine PUBLIC cxx_std_20)
 set_target_properties(engine PROPERTIES CXX_EXTENSIONS OFF)

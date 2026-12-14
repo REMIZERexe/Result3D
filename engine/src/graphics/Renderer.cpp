@@ -89,11 +89,14 @@ void Renderer::updateUniformBuffer(uint32_t currentImage, const Scene &scene)
 		throw std::runtime_error("Result3D Renderer: The scene has no active camera!");
 	}
 
+	Camera &camera = *scene.activeCamera;
+
 	float aspect = static_cast<float>(swapchain.extent.width) / static_cast<float>(swapchain.extent.height);
 
 	UniformBufferObject ubo{};
-	ubo.view = scene.activeCamera->viewMatrix();
-	ubo.proj = scene.activeCamera->projectionMatrix(aspect);
+	ubo.view = camera.GetViewMatrix();
+	ubo.proj = camera.GetProjectionMatrix(aspect);
+
 	memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
 
@@ -145,6 +148,7 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex, const Scene &scene)
 		const Entity &entity			 = *entityPtr;
 		const MeshRenderer *meshRenderer = entity.getComponent<MeshRenderer>();
 		const Material *material		 = entity.getComponent<Material>();
+
 		if (meshRenderer && material && meshRenderer->mesh)
 		{
 			glm::mat4 model = entity.transform.matrix();
