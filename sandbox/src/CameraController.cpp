@@ -1,37 +1,42 @@
 #include "CameraController.h"
 
-void CameraController::ProcessCommands(GLFWwindow *window, float deltaTime)
+void CameraController::processCommands()
 {
+	wishedDirection = glm::vec3{0.0f};
 
-	velocity = glm::vec3(0.f); // Reset velocity each frame
+	if (input.isKeyDown(GLFW_KEY_W))
+	{
+		wishedDirection.y += 1.0f;
+	}
 
-	float speed = movementSpeed * deltaTime;
+	if (input.isKeyDown(GLFW_KEY_S))
+	{
+		wishedDirection.y -= 1.0f;
+	}
+
+	if (input.isKeyDown(GLFW_KEY_A))
+	{
+		wishedDirection.x -= 1.0f;
+	}
+
+	if (input.isKeyDown(GLFW_KEY_D))
+	{
+		wishedDirection.x += 1.0f;
+	}
 
 	if (input.isKeyDown(GLFW_KEY_SPACE))
 	{
-		velocity.z += speed;
+		wishedDirection.z += 1.0f;
 	}
+
 	if (input.isKeyDown(GLFW_KEY_LEFT_SHIFT))
 	{
-		velocity.z -= speed;
-	}
-	if (input.isKeyDown(GLFW_KEY_A))
-	{
-		velocity.x -= speed;
-	}
-	if (input.isKeyDown(GLFW_KEY_D))
-	{
-		velocity.x += speed;
+		wishedDirection.z -= 1.0f;
 	}
 
-	if (input.isKeyPressed(GLFW_KEY_ESCAPE))
-	{
-		glfwSetWindowShouldClose(window, GLFW_TRUE);
-	}
-
-	//For Debugging purposes
+	// For Debugging purposes
 	static bool altPressed = false;
-	bool currentAltState	 = input.isKeyDown(GLFW_KEY_LEFT_ALT);
+	bool currentAltState   = input.isKeyDown(GLFW_KEY_LEFT_ALT);
 	if (currentAltState && !altPressed)
 	{
 		mouseLock = !mouseLock;
@@ -47,51 +52,62 @@ void CameraController::ProcessCommands(GLFWwindow *window, float deltaTime)
 	altPressed = currentAltState;
 }
 
-void CameraController::ProcessMouseMovements(float xOffset, float yOffset)
+void CameraController::processMouseMovements(float xOffset, float yOffset)
 {
 	if (!mouseLock)
 	{
 		return; // Don't update unless active
 	}
 
-	float yaw = owner->getComponent<Camera>()->yaw;
-	float pitch = owner->getComponent<Camera>()->pitch;
+	Camera *cam = owner->getComponent<Camera>();
 
 	xOffset *= mouseSensitivity;
 	yOffset *= mouseSensitivity;
 
-	yaw += xOffset;
-	pitch += yOffset;
+	cam->yaw += xOffset;
+	cam->pitch += yOffset;
 
-	pitch = glm::clamp(pitch, -90.0f, 90.0f);
+	cam->pitch = glm::clamp(cam->pitch, -89.0f, 89.0f);
 
-	if (yaw > 360.0f)
+	if (cam->yaw > 360.0f)
 	{
-		yaw -= 360.0f;
+		cam->yaw -= 360.0f;
 	}
-	if (yaw < 0.0f)
+	if (cam->yaw < 0.0f)
 	{
-		yaw += 360.0f;
+		cam->yaw += 360.0f;
 	}
 }
 
 void CameraController::update(float dt)
 {
-	float yaw = owner->getComponent<Camera>()->yaw;
-	float pitch = owner->getComponent<Camera>()->pitch;
+	processCommands();
+	processMouseMovements(input.getMouseDelta().x, -input.getMouseDelta().y);
 
-	glm::vec3 forward = {cos(glm::radians(yaw)) * cos(glm::radians(pitch)), sin(glm::radians(pitch)), sin(glm::radians(yaw)) * cos(glm::radians(pitch))};
+	Camera *cam = owner->getComponent<Camera>();
 
-	forward = glm::normalize(forward);
+	const glm::vec3 worldUp{0.0f, 0.0f, 1.0f};
 
-	glm::vec3 right = glm::normalize(glm::cross(forward, glm::vec3(0, 1, 0)));
+	glm::vec3 forward = cam->getForwardVector();
 
-	glm::vec3 direction = forward * velocity.z + right * velocity.x;
+	forward.z = 0.0f;
+	forward	  = glm::normalize(forward);
+
+	glm::vec3 right = glm::normalize(glm::cross(forward, worldUp));
+
+	glm::vec3 direction = forward * wishedDirection.y + right * wishedDirection.x + worldUp * wishedDirection.z;
 
 	if (glm::length(direction) > 0.0f)
 	{
 		direction = glm::normalize(direction);
 	}
 
-	owner->transform.position += direction * movementSpeed * dt;
+	glm::vec3 targetVelocity = direction * movementSpeed;
+
+	// Smoothly approach the target velocity
+	float smoothing = 1.0f - std::exp(-10.0f * dt);
+
+	velocity = glm::mix(velocity, targetVelocity, smoothing);
+
+	owner->transform.position += velocity * dt;
 }

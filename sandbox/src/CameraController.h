@@ -10,20 +10,22 @@ class CameraController : public Component
 	CameraController(Input &input)
 		: input(input)
 	{
+		input.setCursorCaptured(true);
 	}
 
-	void ProcessCommands(GLFWwindow *window, float deltaTime);
-	void ProcessMouseMovements(float xOffset, float yOffset);
+	void processCommands();
+	void processMouseMovements(float xOffset, float yOffset);
 	void update(float dt) override;
 
   private:
 	Input &input;
 	
+	glm::vec3 wishedDirection{0.0f};
 	glm::vec3 velocity{0.0f};
 
 	bool mouseLock	  = true;
 	bool spacePressed = false;
 
-	float movementSpeed	   = 5.0f;
+	float movementSpeed	   = 1.0f;
 	float mouseSensitivity = 0.1f;
 };
