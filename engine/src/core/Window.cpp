@@ -11,6 +11,8 @@ Window::Window(int width, int height, const char *title)
 
 	window = glfwCreateWindow(width, height, title, nullptr, nullptr);
 
+
+
 	if (!window)
 	{
 		throw std::runtime_error("GLFW: Failed to create a window!");

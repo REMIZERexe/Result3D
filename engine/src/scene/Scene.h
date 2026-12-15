@@ -9,6 +9,11 @@ class Scene
 	Scene(EntityRegistry &registry)
 		: entityRegistry(registry)
 	{
+		auto cameraEntity = std::make_unique<Entity>();
+
+		activeCamera = &cameraEntity->addComponent<Camera>();
+
+		entities.push_back(std::move(cameraEntity));
 	}
 
 	Entity &createEntity(const std::string &type)
@@ -36,6 +41,16 @@ class Scene
 
 	Camera *activeCamera = nullptr; // borrowed, like MeshRenderer's mesh
 
+	void setActiveCamera(Camera *camera)
+	{
+		activeCamera = camera;
+	}
+
+	Camera *getActiveCamera() const
+	{
+		return activeCamera;
+	}
+
   private:
 	EntityRegistry &entityRegistry;
 	std::vector<std::unique_ptr<Entity>> pendingEntities;
@@ -48,7 +63,7 @@ class Scene
 		}
 		pendingEntities.clear();
 
-		if (activeCamera && activeCamera->owner->isPendingDestroy())
+		if (activeCamera && (!activeCamera->owner || activeCamera->owner->isPendingDestroy())) //Prevents null access violation
 		{
 			activeCamera = nullptr;
 		}
