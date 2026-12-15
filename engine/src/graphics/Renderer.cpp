@@ -94,8 +94,8 @@ void Renderer::updateUniformBuffer(uint32_t currentImage, const Scene &scene)
 	float aspect = static_cast<float>(swapchain.extent.width) / static_cast<float>(swapchain.extent.height);
 
 	UniformBufferObject ubo{};
-	ubo.view = camera.GetViewMatrix();
-	ubo.proj = camera.GetProjectionMatrix(aspect);
+	ubo.view = camera.getViewMatrix();
+	ubo.proj = camera.getProjectionMatrix(aspect);
 
 	memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
