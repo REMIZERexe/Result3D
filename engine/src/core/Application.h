@@ -1,10 +1,11 @@
 #pragma once
 #include "Common.h"
+#include "core/Input.h"
 #include "core/Window.h"
-#include "graphics/VulkanContext.h"
 #include "graphics/Renderer.h"
-#include "scene/Scene.h"
 #include "graphics/ResourceManager.h"
+#include "graphics/VulkanContext.h"
+#include "scene/Scene.h"
 
 class Application
 {
@@ -15,14 +16,15 @@ class Application
 	virtual void onStart();
 	virtual void onUpdate(float dt);
 
-	Window          window;
-	VulkanContext   context;
-	
+	Window window;
+	VulkanContext context;
+	Input input;
+
   protected:
-	Renderer        renderer;
+	Renderer renderer;
 	ResourceManager resources;
-	EntityRegistry  entityRegistry;
-	Scene 		    scene;
+	EntityRegistry entityRegistry;
+	Scene scene;
 
   private:
 	void mainLoop();

@@ -10,4 +10,5 @@ class SandboxApplication : public Application
 	}
 
 	virtual void onStart() override;
+	virtual void onUpdate(float dt) override;
 };
