@@ -8,4 +8,7 @@ class ChiselApplication : public Application
 		: Application("CHISEL")
 	{
 	}
+
+	virtual void onStart() override;
+	virtual void onUpdate(float dt) override;
 };
