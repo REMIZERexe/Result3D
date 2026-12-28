@@ -145,7 +145,7 @@ void Renderer::recordCommandBuffer(uint32_t imageIndex, const Scene &scene)
 	commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, graphicsPipeline.layout, 0, *descriptorSets[frameIndex], nullptr);
 	for (const auto &entityPtr : scene.entities)
 	{
-		const Entity &entity			 = *entityPtr;
+		const CBaseEntity &entity			 = *entityPtr;
 		const MeshRenderer *meshRenderer = entity.getComponent<MeshRenderer>();
 		const Material *material		 = entity.getComponent<Material>();
 

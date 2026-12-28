@@ -1,13 +1,12 @@
 #pragma once
 
 #include "core/Window.h"
-#include "scene/Component.h"
 #include "scene/Entity.h"
 
-class Camera : public Component
+class CCameraEntity : public CBaseEntity
 {
   public:
-	Camera() = default;
+	CCameraEntity() = default;
 
 	glm::mat4 getViewMatrix();
 	glm::mat4 getRotationMatrix();
@@ -16,9 +15,9 @@ class Camera : public Component
 
 	float pitch = 0.0f;
 	float yaw	= 0.0f;
+	float fov	= 100.0f;
 
   private:
-	float fov		= 100.0f;
 	float nearPlane = 0.05f;
 	float farPlane	= 1000.0f;
 };

@@ -18,7 +18,7 @@ class Spawner : public Component
 		{
 			for (int i = 0; i <= 1000; i++)
 			{
-				scene.createEntity("prop_static");
+				scene.createEntity(EntityType::StaticProp);
 			}
 			spawned = true;
 		}
